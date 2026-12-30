@@ -317,6 +317,15 @@
     </div>`;
   }
 
+  // 시트 설정(detail.synopsis)이 바뀌면 이미 그려진 공연 안내 섹션만 다시 그림
+  function refreshDetailPane() {
+    const sec = document.getElementById("sec-detail");
+    if (!sec) return;
+    const tab = TABS.find((x) => x.id === "detail");
+    sec.innerHTML = `<h2 class="sec-head">${tab ? tab.label : "공연 안내"}</h2>${detailPaneHtml()}`;
+    sec.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = "eager"; });
+  }
+
   function paneHtml(id) {
     if (id === "notice") return CFG.noticeHtml || `<div class="detail" style="padding:0"><div class="ph">공지사항이 들어갈 자리예요.</div></div>`;
     if (id === "notes") return CFG.notesHtml || `<div class="detail" style="padding:0"><div class="ph">유의사항이 들어갈 자리예요.</div></div>`;
@@ -1107,6 +1116,11 @@
     setSlide(0, map["hero.poster"]); setSlide(1, map["hero.group"]);
     if (map["hero.shareImage"]) CFG.hero.shareImage = map["hero.shareImage"];
     if (map["detail.image1"] && CFG.detail.images[0]) CFG.detail.images[0].src = map["detail.image1"];
+    if (map["detail.synopsis"] !== undefined && map["detail.synopsis"] !== null && String(map["detail.synopsis"]).trim() !== "") {
+      // 시트 셀의 실제 줄바꿈과 사용자가 직접 쓴 \n 두 글자 모두 줄바꿈으로 표시
+      CFG.detail.synopsis = String(map["detail.synopsis"]).replace(/\\n/g, "\n");
+      refreshDetailPane();
+    }
     if (map["site.shareTitle"]) CFG.site.shareTitle = map["site.shareTitle"];
     if (map["site.shareDescription"]) CFG.site.shareDescription = map["site.shareDescription"];
     if (map["booking.enabled"] !== undefined && map["booking.enabled"] !== "") CFG.booking.enabled = !/^(false|0|no|off|마감)$/i.test(String(map["booking.enabled"]).trim());
