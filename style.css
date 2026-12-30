@@ -370,6 +370,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .fc-ov .close{margin-top:16px;width:100%;min-height:48px;border-radius:12px;background:#EEEBE5;color:#0B0B0D;font:inherit;font-weight:700;border:0;cursor:pointer}
 @media (max-width:410px){.fc-list{padding-left:12px;padding-right:12px}.fc-grow.cols-4{gap:4px}.fc-grow.cols-4 .fc-gc{padding-left:2px;padding-right:2px}.fc-grow.cols-4 .fc-grole{font-size:11px;letter-spacing:0;padding-left:0;padding-right:0}}
 @media (max-width:359px){.fc-list{padding-left:10px;padding-right:10px}.fc-grow.cols-4{gap:3px}.fc-grow.cols-4 .fc-gc{padding-left:1px;padding-right:1px}.fc-grow.cols-4 .fc-grole{font-size:10.5px;letter-spacing:-.02em}.fc-gnm{font-size:.74rem}}
+@media (max-width:339px){.fc-now{column-gap:6px;padding:9px 10px 9px 12px}.fc-now-main{font-size:14px;gap:4px}.fc-now-time{padding:5px 10px 6px;font-size:16px}}
 @media (prefers-reduced-motion:reduce){.fc *,.fc-ov,.fc-ov *{transition:none!important}}
 
 /* ===== 캐스팅 보드 섹션 — 페이지 맨 아래 검정(다크) 밴드 ===== */
