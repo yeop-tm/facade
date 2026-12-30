@@ -425,7 +425,7 @@
       }).join("");
       return `<div class="fc-week"><div class="fc-weeklbl"><b>${esc(w.label || "")}</b><span>${esc(fcWeekRange(w))}</span></div><div class="fc-days">${dayHtml}</div></div>`;
     }).join("");
-    const sum = cur ? `<p class="fc-now" aria-live="polite"><span class="fc-now-k">선택 회차</span><b>${cur.no}회차</b><span class="fc-now-v">${esc(dateLabel(cur))} ${esc(cur.part || "")} ${esc(cur.time || "")}</span></p>` : "";
+    const sum = cur ? `<p class="fc-now ${fcDowClass(fcDowOf(cur))}" aria-live="polite"><span class="fc-now-l"><span class="fc-now-k">선택 회차</span><span class="fc-now-main"><b>${cur.no}회차</b><span class="fc-now-dot" aria-hidden="true">·</span><span class="fc-now-date">${esc(dateLabel(cur))}</span>${cur.part ? `<span class="fc-now-part">${esc(cur.part)}</span>` : ""}</span></span>${cur.time ? `<span class="fc-now-time">${esc(cur.time)}</span>` : ""}</p>` : "";
     return `<div class="fc-picker">${weeks}</div>${sum}`;
   }
 
