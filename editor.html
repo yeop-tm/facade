@@ -57,6 +57,26 @@
   .imgrow{display:grid;grid-template-columns:34px minmax(0,1fr) 140px auto;gap:8px;align-items:center;margin:8px 0}
   .imgrow2{display:grid;grid-template-columns:minmax(0,1fr) 150px auto;gap:8px;align-items:center;margin:8px 0}
   @media (max-width:1400px){.imgrow{grid-template-columns:34px minmax(0,1fr) auto}.imgrow .alt{grid-column:2 / -1}}
+  /* ── 예매 마감(잠금) 모드 카드 ── */
+  .closedcard{background:#fff;border:1px solid var(--line);border-left:4px solid var(--red);border-radius:14px;padding:16px 18px;margin-bottom:14px;box-shadow:0 4px 16px rgba(27,23,20,.05)}
+  .closedcard .ch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .closedcard h2{font-size:16px;margin:0;font-weight:800}
+  .closedcard .badge{display:inline-flex;align-items:center;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:#edf7ef;color:#1c7a3a;border:1px solid #bfe3c8;white-space:nowrap}
+  .closedcard .badge.on{background:#fdeceb;color:var(--red);border-color:#e7b5b3}
+  .closedcard .sp{flex:1}
+  .closedcard .guide{margin-top:12px;font-size:12.5px;color:var(--gold-ink);line-height:1.65;background:var(--gold-bg);border:1px solid var(--gold-line);border-radius:9px;padding:9px 12px}
+  .closedcard .guide code{background:#fff;border-radius:5px;padding:1px 5px;font-size:12px;border:1px solid var(--gold-line)}
+  .closedrow{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+  .closedrow .lab{font-size:14px;font-weight:800;white-space:nowrap}
+  .closedrow .sub{font-size:12.5px;color:var(--muted)}
+  .closedrow input[type=text]{flex:1;min-width:220px}
+  .switch{position:relative;display:inline-block;width:54px;height:30px;flex:none}
+  .switch input{opacity:0;width:0;height:0;position:absolute}
+  .switch .sl{position:absolute;inset:0;background:#d5cec1;border-radius:999px;transition:.2s;cursor:pointer}
+  .switch .sl::before{content:"";position:absolute;width:24px;height:24px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.28)}
+  .switch input:checked + .sl{background:var(--red)}
+  .switch input:checked + .sl::before{transform:translateX(24px)}
+  .switch input:focus-visible + .sl{box-shadow:0 0 0 3px rgba(155,34,38,.22)}
 </style>
 </head>
 <body>
@@ -71,6 +91,24 @@
 
 <div class="layout">
   <div class="left">
+    <div class="closedcard" id="closedCard">
+      <div class="ch">
+        <h2>🔒 예매 마감(잠금) 모드</h2>
+        <span class="badge" id="closedState">OFF · 정상 예매 오픈</span>
+        <span class="sp"></span>
+        <label class="switch" title="예매 마감(잠금) 켜기/끄기">
+          <input type="checkbox" id="closedToggle" data-bind="booking.closed" data-type="bool" aria-label="예매 마감(잠금) 모드" />
+          <span class="sl"></span>
+        </label>
+      </div>
+      <div class="closedrow">
+        <span class="lab">안내 문구</span>
+        <input type="text" data-bind="booking.closedMessage" placeholder="예매가 아직 시작되지 않았거나 마감되었습니다." />
+      </div>
+      <div class="closedrow" style="margin-top:8px"><span class="sub" id="closedHelp">OFF — 하단 <b>예매하기</b>를 누르면 예매 폼이 열려요.</span></div>
+      <div class="guide">시트 <code>문구_이미지설정</code> 탭의 <code>booking.closed</code> 셀을 <code>ON</code>/<code>OFF</code>로 바꾸면 재배포 없이 즉시 반영돼요! (ON이면 <b>예매하기</b> 클릭 시 위 안내 문구가 뜨고, <b>예매 내역 확인</b>은 그대로 동작합니다.)</div>
+    </div>
+
     <div class="noticebox">
       <b>사용법</b> — 왼쪽에서 글씨·회차·캐스팅을 고치면 오른쪽 미리보기에 바로 보여요.
       다 고친 뒤 <b>content.js 다운로드</b>를 누르고, 내려받은 파일로 기존 <code>content.js</code>를 바꿔치기하면 끝입니다.
@@ -203,6 +241,15 @@
       cfg.actorPhotos={lead:Object.assign({},flat), ensemble:Object.assign({},flat)};
     }
     cfg.actorPhotos.lead=cfg.actorPhotos.lead||{}; cfg.actorPhotos.ensemble=cfg.actorPhotos.ensemble||{};
+    if(cfg.booking.closed===undefined) cfg.booking.closed=false;
+    if(typeof cfg.booking.closed==='string') cfg.booking.closed=/^(true|on|y|yes|1|예|마감|닫힘)$/i.test(cfg.booking.closed.trim());
+    if(!cfg.booking.closedMessage) cfg.booking.closedMessage='예매가 아직 시작되지 않았거나 마감되었습니다.';
+  }
+  function syncClosedUI(){
+    const on=!!cfg.booking.closed;
+    const b=$('#closedState'); if(b){ b.textContent = on ? 'ON · 예매 잠금' : 'OFF · 정상 예매 오픈'; b.classList.toggle('on', on); }
+    const h=$('#closedHelp'); if(h){ h.innerHTML = on ? 'ON — 하단 <b>예매하기</b>를 누르면 예매 폼 대신 안내 창이 뜨고, <b>예매 내역 확인</b>은 그대로 동작해요.' : 'OFF — 하단 <b>예매하기</b>를 누르면 예매 폼이 열려요.'; }
+    const t=$('#closedToggle'); if(t && t.checked!==on) t.checked=on;
   }
   ensure();
   const getPath=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
@@ -239,6 +286,7 @@
       else if(el.dataset.type==='num') v=Number(v)||0;
       else if(el.dataset.list) v=v.split(',').map(s=>s.trim()).filter(Boolean);
       setPath(cfg, el.dataset.bind, v);
+      if(el.dataset.bind==='booking.closed') syncClosedUI();
       sendPvSoon();
     } else if(el.dataset && el.dataset.size){
       const [k,i]=el.dataset.size.split('.'); cfg[k].size=cfg[k].size||[]; cfg[k].size[Number(i)]=Number(el.value)||0; sendPvSoon();
@@ -246,6 +294,7 @@
   });
   document.addEventListener('change',(e)=>{
     const el=e.target;
+    if(el.dataset && el.dataset.bind==='booking.closed'){ cfg.booking.closed=!!el.checked; syncClosedUI(); sendPvSoon(); return; }
     if(el.dataset && el.dataset.upload){
       const f=el.files&&el.files[0]; if(!f) return;
       const fr=new FileReader(); fr.onload=()=>{ setPath(cfg, el.dataset.upload, fr.result); syncSimpleInputs(); sendPvSoon(); toast('이미지를 넣었어요 (content.js가 커질 수 있어요)'); }; fr.readAsDataURL(f);
@@ -527,6 +576,8 @@
     rows.push(['예매 버튼 문구','booking.openLabel',cfg.booking.openLabel||'','하단 빨간 버튼']);
     rows.push(['마감 버튼 문구','booking.closedLabel',cfg.booking.closedLabel||'','마감 상태 버튼']);
     rows.push(['내역 버튼 문구','booking.manageLabel',cfg.booking.manageLabel||'','하단 왼쪽 버튼']);
+    rows.push(['예매 마감(잠금)','booking.closed',cfg.booking.closed?'ON':'OFF','ON=예매하기 클릭 시 안내 창 / OFF=정상 예매 (재배포 없이 즉시 반영)']);
+    rows.push(['예매 마감 안내 문구','booking.closedMessage',cfg.booking.closedMessage||'','booking.closed=ON일 때 예매하기를 누르면 보이는 안내 문구']);
     return rows.map(r=>r.map(x=>String(x==null?'':x).replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n');
   }
   $('#copySheetTsv').onclick=async()=>{
@@ -537,7 +588,7 @@
 
   /* -------- 전체 그리기 -------- */
   function renderAll(){
-    syncSimpleInputs(); renderRows(); renderHero(); renderDetail(); renderBoards(); renderWeeks(); renderSess(); renderRoles(); renderCast(); renderPhoto();
+    syncSimpleInputs(); renderRows(); renderHero(); renderDetail(); renderBoards(); renderWeeks(); renderSess(); renderRoles(); renderCast(); renderPhoto(); syncClosedUI();
     $('#fileState').textContent = 'content.js 로드됨 · ' + cfg.sessions.length + '회차 · 배우 ' + Object.keys(cfg.actorPhotos.lead||{}).length + '명';
     sendPvSoon();
   }

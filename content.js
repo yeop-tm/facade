@@ -656,6 +656,8 @@ window.SITE_CONFIG = {
     "manageLabel": "예매 내역 확인",
     "scriptUrl": "https://script.google.com/macros/s/AKfycbwMT5YYtC5oLakY3Wa1AQmbz_TT_kZb-bVb6up2sDvrAdtEdvEIT8F5ic-qeJljnCeTQg/exec",
     "demoMode": false,
+    "closed": false,
+    "closedMessage": "예매가 아직 시작되지 않았거나 마감되었습니다.",
     "maxPerPerson": 10,
     "privacyNote": "수집한 개인정보(이름·연락처)는 본 공연 예매·안내 목적 외에는 사용하지 않으며, 공연 종료 후 파기합니다.",
     "agreeText": "위 개인정보 수집·이용에 동의합니다",

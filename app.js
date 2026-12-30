@@ -36,10 +36,24 @@
     c.booking = Object.assign({
       enabled: true, openLabel: "예매하기", closedLabel: "예매 마감", manageLabel: "예매 내역 확인",
       scriptUrl: "", demoMode: true, maxPerPerson: 10, privacyNote: "", agreeText: "위 개인정보 수집·이용에 동의합니다",
-      doneNoticeHtml: "", doneFooter: "", demoNotice: ""
+      doneNoticeHtml: "", doneFooter: "", demoNotice: "",
+      closed: false, closedMessage: "예매가 아직 시작되지 않았거나 마감되었습니다."
     }, c.booking || {});
     return c;
   }
+
+  /* ---------------- 예매 잠금(마감) 여부 ----------------
+     content.js 의 booking.closed (true/false) 와 시트의 booking.closed (ON/OFF 등 문자열) 모두 대응.
+     ON·TRUE·Y·1·예·마감·닫힘 → 잠김 / OFF·FALSE·N·0·아니오·오픈·열림·빈값 → 예매 열림 */
+  const BOOKING_CLOSED_WORDS = ["true", "on", "y", "yes", "1", "예", "마감", "닫힘"];
+  function parseBookingClosed(v) {
+    if (v === true) return true;
+    if (v === false || v === null || v === undefined) return false;
+    const s = String(v).trim().toLowerCase();
+    if (!s) return false;
+    return BOOKING_CLOSED_WORDS.indexOf(s) >= 0;
+  }
+  function isBookingClosed() { return parseBookingClosed(CFG.booking && CFG.booking.closed); }
 
   const weekById = (id) => CFG.weeks.find((w) => w.id === id);
   const weekLabel = (id) => { const w = weekById(id); return w ? w.label : ""; };
@@ -136,6 +150,35 @@
       setTimeout(() => { const b = ov.querySelector(".c-ok"); if (b) b.focus(); }, 0);
       ov.querySelector(".c-ok").onclick = done;
     });
+  }
+
+  /* ---------------- 예매 잠금(마감) 안내 모달 ----------------
+     시트 booking.closed 가 ON 일 때 예매하기를 누르면 예매 폼 대신 보여 줍니다. */
+  function showBookingClosedNotice() {
+    const prev = document.activeElement;
+    const msg = String((CFG.booking && CFG.booking.closedMessage) || "예매가 아직 시작되지 않았거나 마감되었습니다.");
+    const ov = document.createElement("div"); ov.className = "closed-ov";
+    ov.innerHTML = `<div class="closed-box">
+      <div class="closed-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><path d="M12 14.5v2.5"/></svg></div>
+      <p class="closed-kicker">FACADE</p>
+      <h2 class="closed-title">예매 안내</h2>
+      <p class="closed-msg">${esc(msg)}</p>
+      <button type="button" class="closed-ok">확인</button>
+    </div>`;
+    document.body.appendChild(ov);
+    const prevOverflow = document.body.style.overflow; document.body.style.overflow = "hidden";
+    let closed = false;
+    const done = () => {
+      if (closed) return; closed = true;
+      document.body.style.overflow = prevOverflow;
+      ov.remove();
+      if (prev && prev.focus) { try { prev.focus({ preventScroll: true }); } catch (_) {} }
+    };
+    setupDialog(ov, "예매 안내", done);
+    ov.addEventListener("click", (e) => { if (e.target === ov) done(); });
+    const ok = ov.querySelector(".closed-ok");
+    ok.onclick = done;
+    setTimeout(() => { try { ok.focus(); } catch (_) {} }, 0);
   }
 
   /* ---------------- 상단 포스터 슬라이드 ---------------- */
@@ -645,6 +688,7 @@
   function openBooking(preselect) {
     if (!CFG.booking.enabled) return;
     if (sheet) return;
+    if (isBookingClosed()) { showBookingClosedNotice(); return; }
     state.week = ""; state.sessionNo = null; state.people = 1;
     if (preselect && preselect.week) state.week = preselect.week;
     if (preselect && preselect.sessionNo) { const s = sessByNo(preselect.sessionNo); if (s) { state.sessionNo = s.no; state.week = s.week; } }
@@ -1040,11 +1084,13 @@
   }
 
   /* ---------------- 시트 설정(선택) 불러오기 ---------------- */
+  let manualConfig = false;
   async function loadSheetConfig() {
     if (!CFG.booking.scriptUrl) return;
     try {
       const u = new URL(CFG.booking.scriptUrl); u.searchParams.set("action", "config");
       const r = await fetch(u.toString()); const j = await r.json();
+      if (manualConfig) return;
       if (j && j.ok && j.config) applySheetConfig(j.config);
     } catch (_) {}
   }
@@ -1067,6 +1113,8 @@
     if (map["booking.openLabel"]) CFG.booking.openLabel = map["booking.openLabel"];
     if (map["booking.closedLabel"]) CFG.booking.closedLabel = map["booking.closedLabel"];
     if (map["booking.manageLabel"]) CFG.booking.manageLabel = map["booking.manageLabel"];
+    if (map["booking.closed"] !== undefined && map["booking.closed"] !== null && String(map["booking.closed"]).trim() !== "") CFG.booking.closed = parseBookingClosed(map["booking.closed"]);
+    if (map["booking.closedMessage"]) CFG.booking.closedMessage = String(map["booking.closedMessage"]);
   }
 
   /* ---------------- 전체 렌더 ---------------- */
@@ -1098,6 +1146,7 @@
   // editor.html 미리보기용 — 수정한 설정을 그대로 받아 다시 그림
   window.addEventListener("message", (ev) => {
     if (!ev.data || ev.data.type !== "site-config-preview") return;
+    manualConfig = true;
     CFG = normalize(ev.data.config);
     fcState.session = null;
     renderApp();

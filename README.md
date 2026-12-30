@@ -127,8 +127,12 @@ ticket-site/
 - **내역 확인**: 이름 + 휴대폰(`010-XXXX-XXXX`)으로 `GET ?action=lookup` → 등록된 예매 목록 표시.
 - **회차 상태 표시**: 회차 카드에 `sessions[].closed` 값에 따라 **`예매 가능` / `마감`**만 표시합니다. (`closed = true`면 `마감`) 정원·잔여석은 관리하지 않습니다.
 - **시트의 문구_이미지설정 반영(선택)**: `?action=config`가 `키 → 현재값`을 읽어 아래 키를 페이지에 덮어씁니다. (`scriptUrl`이 연결돼 있을 때만)
-  `performance.title / eyebrow / byline / notice / period / hours / age`, `hero.poster / group / shareImage`, `detail.image1`, `site.shareTitle / shareDescription`, `booking.enabled / openLabel / closedLabel / manageLabel`
+  `performance.title / eyebrow / byline / notice / period / hours / age`, `hero.poster / group / shareImage`, `detail.image1`, `site.shareTitle / shareDescription`, `booking.enabled / openLabel / closedLabel / manageLabel / closed / closedMessage`
   ※ `booking.enabled`에 `false`를 넣으면 하단 버튼이 `예매 마감`으로 바뀝니다.
+- **예매 오픈/마감(잠금) 실시간 토글**: 시트 `문구_이미지설정` 탭의 `booking.closed` 셀 값을 **`OFF`**(기본값 · 정상 예매 오픈) ↔ **`ON`**으로 바꾸면 재배포 없이 즉시 반영됩니다. (`ON`/`TRUE`/`Y`/`1`/`예`/`마감`/`닫힘`이면 잠금, `OFF`/`FALSE`/`N`/`0`/`아니오`/`오픈`/`열림`/빈값이면 열림)
+  - 잠금 상태에서 하단 **예매하기**를 누르면 예매 폼 대신 **`예매 안내`** 모달이 뜨고, 문구는 `booking.closedMessage`(기본 `예매가 아직 시작되지 않았거나 마감되었습니다.`)입니다.
+  - **예매 내역 확인**은 잠금 상태에서도 그대로 동작합니다. (이미 예매한 관객 조회 가능)
+  - 편집기 `editor.html` 맨 위의 **🔒 예매 마감(잠금) 모드** 카드에서 토글·안내 문구를 바꾸면 `content.js`와 `시트용 문구 TSV`에 함께 반영됩니다.
 - **예매 전부 마감하려면**: `content.js`의 `booking.enabled`를 `false`로 바꾸거나, 시트 `문구_이미지설정`의 `booking.enabled`를 `false`로. (특정 회차만 마감하려면 `sessions[].closed: true`.)
 - **코드를 고친 뒤에는** Apps Script에서 **배포 → 배포 관리 → 수정(연필) → 버전: 새 버전 → 배포**를 하면 같은 URL로 반영됩니다.
 
