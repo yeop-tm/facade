@@ -295,233 +295,171 @@
     buildFullcast();
   }
 
-  /* ---------------- 캐스팅 탭 (주차 → 날짜 → 회차 카드 → 캐스팅 보드) ---------------- */
-  const castState = { week: (CFG.weeks[0] && CFG.weeks[0].id) || "", date: null };
+  /* ---------------- 캐스팅 보드 : 12회차 가로 스크롤 캐스팅 매트릭스 ---------------- */
+  // 가로축(열) 배역 순서 — 셀 배우 이름은 content.js 의 castTable 에서 회차별로 그대로 읽어옵니다.
+  const CAST_MATRIX_ROLES = ["지킬", "엠마", "루시", "어터슨", "댄버스", "스트라이드", "주교", "글로솝", "아치발드", "비콘스필드", "새비지"];
+  const CAST_MATRIX_LEAD = ["지킬", "엠마", "루시", "어터슨", "댄버스"];
 
-  function sessionsOfDate(date) { return CFG.sessions.filter((s) => s.date === date); }
-  function boardFor(date) {
-    return CFG.castBoards.find((b) => b && b.date === date) || CFG.castBoards.find((b) => b && !b.date && b.week === (sessionsOfDate(date)[0] || {}).week) || null;
+  // 2주차 첫 회차(7회차) — 6회차(1주차)와 7회차(2주차) 사이에 구분선을 넣는다
+  function matrixBreakNo() {
+    const w2 = CFG.weeks[1]; if (!w2 || !CFG.sessions.length) return null;
+    const first = CFG.sessions.find((s) => s.week === w2.id);
+    if (!first || Number(first.no) <= Number(CFG.sessions[0].no)) return null;
+    return Number(first.no);
   }
+
+  function castMatrixHtml() {
+    const breakNo = matrixBreakNo();
+    const head = `<tr><th scope="col" class="cbm-corner">회차</th>${CAST_MATRIX_ROLES.map((r) => `<th scope="col" class="cbm-col${CAST_MATRIX_LEAD.indexOf(r) >= 0 ? " lead" : ""}"><span class="cbm-role">${esc(r)}</span></th>`).join("")}</tr>`;
+    const body = CFG.sessions.map((s) => {
+      const no = Number(s.no);
+      const cells = CAST_MATRIX_ROLES.map((r) => {
+        const name = castOf(r, no);
+        return name ? `<td><span class="cbm-name">${esc(name)}</span></td>` : `<td class="cbm-none">—</td>`;
+      }).join("");
+      const cls = ["cbm-row", breakNo === no ? "cbm-break" : "", s.closed ? "cbm-closed" : ""].filter(Boolean).join(" ");
+      return `<tr class="${cls}"><th scope="row" class="cbm-rowh"><span class="cbm-sess"><span class="cbm-no">${esc(s.no)}회</span> ${esc(s.part || "")}</span><span class="cbm-date">${esc(dateLabel(s))} ${esc(s.time || "")}</span></th>${cells}</tr>`;
+    }).join("");
+    return `<div class="cbm" id="castMatrix">
+      <div class="cbm-frame">
+        <div class="cbm-scroll" tabindex="0" role="region" aria-label="12회차 캐스팅 보드 — 좌우로 스크롤할 수 있습니다">
+          <table class="cbm-table">
+            <caption class="hp">12회차 캐스팅 보드</caption>
+            <thead>${head}</thead>
+            <tbody>${body}</tbody>
+          </table>
+        </div>
+        <span class="cbm-fade" aria-hidden="true"></span>
+      </div>
+      <p class="cbm-hint">좌우로 밀어서 전체 배역 보기 <span class="cbm-arrow" aria-hidden="true">→</span></p>
+    </div>`;
+  }
+
+  function bindCastMatrix(host) {
+    const sc = host.querySelector(".cbm-scroll"), box = host.querySelector(".cbm");
+    if (!sc || !box) return;
+    const upd = () => {
+      const max = Math.max(0, sc.scrollWidth - sc.clientWidth);
+      box.classList.toggle("at-start", sc.scrollLeft <= 2);
+      box.classList.toggle("at-end", max <= 2 || sc.scrollLeft >= max - 2);
+      box.classList.toggle("is-scrollable", max > 2);
+    };
+    sc.addEventListener("scroll", upd, { passive: true });
+    if (host._cbmUpd) window.removeEventListener("resize", host._cbmUpd);
+    host._cbmUpd = upd;
+    window.addEventListener("resize", upd, { passive: true });
+    upd();
+  }
+
   function renderCastPane() {
     const host = $("#castbody"); if (!host) return;
-    if (castState.week && !weekById(castState.week)) castState.week = (CFG.weeks[0] && CFG.weeks[0].id) || "";
-    const wk = weekById(castState.week);
-    const dates = wk ? (wk.dates || []) : [];
-    if (!castState.date || dates.indexOf(castState.date) < 0) castState.date = dates[0] || null;
-    const sw = `<div class="castsw" role="tablist" aria-label="주차 선택">${CFG.weeks.map((w) => `<button type="button" class="castbtn${w.id === castState.week ? " on" : ""}" role="tab" aria-selected="${w.id === castState.week}" data-cweek="${esc(w.id)}"><b>${esc(w.label)}</b><span class="wk-range">${esc(w.range || "")}</span><span>${esc(w.sessionRange || "")}</span></button>`).join("")}</div>`;
-    const dayTabs = `<div class="daytabs" role="tablist" aria-label="날짜 선택">${dates.map((d) => { const s = sessionsOfDate(d)[0]; return `<button type="button" class="daytab${d === castState.date ? " on" : ""}" role="tab" aria-selected="${d === castState.date}" data-cday="${esc(d)}">${s ? `${mdOf(d)}(${esc(s.dow || "")})` : esc(d)}</button>`; }).join("")}</div>`;
-    const list = castState.date ? sessionsOfDate(castState.date) : [];
-    const cards = `<div class="sesscards">${list.map((s) => `<div class="sesscard${s.closed ? " closed" : ""}"><div class="top"><span class="t"><span class="no">${s.no}회차</span>${esc(s.part)}</span><span class="time">${esc(s.time)}${s.closed ? '<span class="closed-tag">마감</span>' : ""}</span></div><div class="cast">${esc(mainCastLine(s))}</div></div>`).join("") || `<div class="detail" style="padding:0"><div class="ph">이 주차의 회차 정보가 없어요.</div></div>`}</div>`;
-    const board = castState.date ? boardFor(castState.date) : null;
-    const zoomIco = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6M11 8v6M8 11h6"/></svg>`;
-    const boardHtml = board && (board.src || board.full)
-      ? `<button type="button" class="castimg" data-board-src="${esc(board.full || board.src)}" data-board-label="${esc(board.label || "캐스팅 보드")}" aria-label="${esc(board.label || "캐스팅 보드")} 크게 보기"><img src="${esc(board.src || board.full)}" alt="${esc(board.label || "캐스팅 보드")}"><span class="zoomhint">${zoomIco}크게보기</span></button>`
-      : `<div class="detail" style="padding:0"><div class="ph">캐스팅 보드 이미지가 들어갈 자리예요.<br>content.js 의 castBoards 에 이미지 경로를 넣어 주세요.</div></div>`;
-    host.innerHTML = sw + (dates.length ? dayTabs : "") + cards + boardHtml;
+    if (!CFG.sessions.length) {
+      host.innerHTML = `<div class="detail" style="padding:0"><div class="ph">캐스팅 정보가 없어요.<br>content.js 의 sessions · castTable 을 확인해 주세요.</div></div>`;
+      return;
+    }
+    host.innerHTML = castMatrixHtml();
+    bindCastMatrix(host);
   }
-  document.addEventListener("click", (e) => {
-    const t = e.target && e.target.closest ? e.target : null; if (!t) return;
-    const cw = t.closest("[data-cweek]");
-    if (cw) { castState.week = cw.dataset.cweek; castState.date = null; renderCastPane(); return; }
-    const cd = t.closest("[data-cday]");
-    if (cd) { castState.date = cd.dataset.cday; renderCastPane(); return; }
-    const cam = t.closest("#castbody .castimg");
-    if (cam) { castLB.open(cam.dataset.boardSrc, cam.dataset.boardLabel, cam); return; }
-  });
 
-  /* ---------------- 캐스팅 크게 보기 (핀치줌·더블탭·드래그·휠) ---------------- */
-  const castLB = (function () {
-    let ov = null, stage, img, hint, opener = null, closing = false, histOk = false;
-    let s = 1, tx = 0, ty = 0, pts = new Map(), pinch = null, moved = false, start = null, lastTap = 0, tapTimer = 0;
-    const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-    function apply() { img.style.transform = `translate(${tx}px,${ty}px) scale(${s})`; }
-    function clamp() {
-      const r = stage.getBoundingClientRect(), w = img.offsetWidth * s, h = img.offsetHeight * s;
-      const mx = Math.max(0, (w - r.width) / 2), my = Math.max(0, (h - r.height) / 2);
-      tx = Math.max(-mx, Math.min(mx, tx)); ty = Math.max(-my, Math.min(my, ty));
-    }
-    function zoomAt(ns, cx, cy) {
-      ns = Math.max(1, Math.min(5, ns)); const r = stage.getBoundingClientRect();
-      const qx = cx - (r.left + r.width / 2), qy = cy - (r.top + r.height / 2);
-      tx = qx - (qx - tx) * (ns / s); ty = qy - (qy - ty) * (ns / s); s = ns;
-      if (s <= 1.001) { s = 1; tx = 0; ty = 0; }
-      clamp(); apply();
-    }
-    function reset() { s = 1; tx = 0; ty = 0; apply(); }
-    function hideHint() { if (hint) hint.style.opacity = "0"; }
-    function onPop() { destroy(); }
-    function destroy() {
-      if (!ov) return;
-      window.removeEventListener("popstate", onPop); document.removeEventListener("keydown", onKey, true);
-      ov.remove(); ov = null; closing = false; histOk = false; document.body.style.overflow = "";
-      const w = document.querySelector(".wrap"); if (w) w.removeAttribute("inert");
-      if (opener && opener.focus) opener.focus(); opener = null;
-    }
-    function close() { if (!ov || closing) return; closing = true; if (histOk) history.back(); else destroy(); }
-    function onKey(e) { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } }
-    function build(src, label) {
-      ov = document.createElement("div"); ov.className = "lb";
-      ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", label);
-      ov.innerHTML = `<div class="lb-top"><div class="lb-title">${esc(label)}</div><button type="button" class="lb-close" aria-label="닫기">&times;</button></div>
-        <div class="lb-stage"><img class="lb-img" src="${esc(src)}" alt="${esc(label)}" draggable="false"></div>
-        <div class="lb-hint">두 손가락으로 벌리거나 두 번 탭하면 확대돼요</div>`;
-      document.body.appendChild(ov);
-      stage = ov.querySelector(".lb-stage"); img = ov.querySelector(".lb-img"); hint = ov.querySelector(".lb-hint");
-      ov.querySelector(".lb-close").addEventListener("click", close);
-      stage.addEventListener("pointerdown", (e) => {
-        try { stage.setPointerCapture(e.pointerId); } catch (_) {}
-        pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        if (pts.size === 1) { moved = false; start = { x: e.clientX, y: e.clientY }; }
-        if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: dist(a, b) || 1, s, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; moved = true; }
-        if (s > 1) stage.classList.add("drag");
-      });
-      stage.addEventListener("pointermove", (e) => {
-        if (!pts.has(e.pointerId)) return;
-        const prev = pts.get(e.pointerId), cur = { x: e.clientX, y: e.clientY }; pts.set(e.pointerId, cur);
-        if (start && Math.hypot(cur.x - start.x, cur.y - start.y) > 8) moved = true;
-        if (pts.size >= 2 && pinch) {
-          const [a, b] = [...pts.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
-          tx += mx - pinch.mx; ty += my - pinch.my; pinch.mx = mx; pinch.my = my;
-          zoomAt(pinch.s * dist(a, b) / pinch.d, mx, my); hideHint();
-        } else if (pts.size === 1 && s > 1) { tx += cur.x - prev.x; ty += cur.y - prev.y; clamp(); apply(); }
-      });
-      const end = (e) => {
-        if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
-        if (pts.size < 2) pinch = null; if (pts.size) return;
-        stage.classList.remove("drag");
-        if (moved || e.type === "pointercancel") return;
-        const now = Date.now(), x = e.clientX, y = e.clientY, onImg = e.target === img;
-        if (now - lastTap < 300) { clearTimeout(tapTimer); lastTap = 0; zoomAt(s > 1 ? 1 : 2.5, x, y); hideHint(); return; }
-        lastTap = now; clearTimeout(tapTimer);
-        tapTimer = setTimeout(() => { if (!onImg && s === 1) close(); }, 300);
-      };
-      stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
-      stage.addEventListener("wheel", (e) => { e.preventDefault(); zoomAt(s * (e.deltaY < 0 ? 1.18 : 1 / 1.18), e.clientX, e.clientY); hideHint(); }, { passive: false });
-      window.addEventListener("resize", () => { if (ov) { clamp(); apply(); } });
-    }
-    function open(src, label, from) {
-      if (ov || !src) return;
-      opener = from || null; build(src, label); reset();
-      document.body.style.overflow = "hidden";
-      const w = document.querySelector(".wrap"); if (w) w.setAttribute("inert", "");
-      histOk = false;
-      try { history.pushState({ lb: 1 }, ""); histOk = true; window.addEventListener("popstate", onPop); } catch (_) {}
-      document.addEventListener("keydown", onKey, true);
-      setTimeout(() => { const c = ov && ov.querySelector(".lb-close"); if (c) c.focus(); }, 0);
-      setTimeout(hideHint, 3500);
-    }
-    return { open, close };
-  })();
-
-  /* ---------------- 상세 캐스팅 (검은 무대 블록) ---------------- */
-  const fcState = { week: "all", session: null };
+  /* ---------------- 상세 캐스팅 (검은 무대 블록) — 한 회차씩, 6줄 그리드 ---------------- */
+  const fcState = { session: null };
   let fcSheetClose = null;
 
   function roleKey(r) { return r.key || r.kr; }
-  function roleActors(kr) {
-    const arr = CFG.castTable[kr] || [], out = [];
-    arr.forEach((n) => { if (n && !out.includes(n)) out.push(n); });
-    return out;
-  }
   function sessionsOf(kr, actor) {
     const arr = CFG.castTable[kr] || [];
     return CFG.sessions.filter((s, i) => arr[i] === actor);
   }
-  /* 상세 캐스팅 필터 — 선택한 주차(또는 회차)에 해당하는 배우만 남긴다 */
-  function fcSessionMatch(s) {
-    if (fcState.session != null) return Number(s.no) === Number(fcState.session);
-    return fcState.week === "all" || s.week === fcState.week;
-  }
-  function fcShownSessions(list) { return list.filter(fcSessionMatch); }
-  function roleHeadHtml(kr) {
-    if (kr.indexOf(" / ") >= 0) { const p = kr.split(" / "); return `${esc(p[0])}<span class="sl">/</span><span class="h">${esc(p.slice(1).join(" / "))}</span>`; }
-    return esc(kr);
-  }
+
+  /* 6줄 고정 배열 — rows 1~4 는 castTable 배역, rows 5~6 은 ensemble 키 */
+  const FC_GRID_ROWS = [
+    { type: "role", cols: 3, items: ["지킬", "엠마", "루시"] },
+    { type: "role", cols: 2, items: ["어터슨", "댄버스"] },
+    { type: "role", cols: 2, items: ["스트라이드", "주교"] },
+    { type: "role", cols: 4, items: ["글로솝", "아치발드", "새비지", "비콘스필드"] },
+    { type: "ens", cols: 4, items: [["남앙1", "남자 앙상블 1"], ["남앙2", "남자 앙상블 2"], ["남앙3", "남자 앙상블 3"], ["남앙4", "남자 앙상블 4"]] },
+    { type: "ens", cols: 4, items: [["여앙1", "여자 앙상블 1"], ["여앙2", "여자 앙상블 2"], ["여앙3", "여자 앙상블 3"], ["여앙4", "여자 앙상블 4"]] }
+  ];
+
   function actorPhotoUrl(name, kind) { return photoOf(name, kind); }
 
-  function roleCardHtml(name, key, krLabel, lead) {
-    const shown = fcShownSessions(sessionsOf(key, name));
-    if (!shown.length) return "";
-    const chips = shown.map((s) => `<span class="chip">${esc(chipLabel(s))}</span>`).join("");
-    return `<button type="button" class="fc-rc${lead ? " lead" : ""}" data-fc="${esc(name)}" data-fc-kind="lead" aria-label="${esc(name)} ${esc(krLabel || key)}, 배역 보기">
-      <span class="ph"><img src="${esc(actorPhotoUrl(name, "lead"))}" alt="" decoding="async"></span>
-      <span class="bd"><span class="nm">${esc(name)}</span><span class="chips">${chips}</span></span></button>`;
+  function fcCurSession() {
+    let s = CFG.sessions.find((x) => Number(x.no) === Number(fcState.session));
+    if (!s) { s = CFG.sessions[0] || null; if (s) fcState.session = Number(s.no); }
+    return s;
   }
-  function singleCardHtml(name, key, krLabel) {
-    const shown = fcShownSessions(sessionsOf(key, name));
-    if (!shown.length) return "";
-    return `<button type="button" class="fc-mc" data-fc="${esc(name)}" data-fc-kind="lead" aria-label="${esc(krLabel || key)} ${esc(name)}, 배역 보기"><span class="rl">${esc(krLabel || key)}</span><span class="ph"><img src="${esc(actorPhotoUrl(name, "lead"))}" alt="" decoding="async"><span class="nm">${esc(name)}</span></span></button>`;
+  function fcWeekRange(w) {
+    const dates = Array.from(new Set(CFG.sessions.filter((s) => s.week === w.id).map((s) => s.date)));
+    if (!dates.length) return "";
+    const a = mdOf(dates[0]), b = mdOf(dates[dates.length - 1]);
+    const am = a.split("/")[0], bm = b.split("/")[0];
+    if (dates.length === 1) return a;
+    return am === bm ? `${a}~${b.split("/")[1]}` : `${a}~${b}`;
   }
-  function ensembleCardHtml(name, key) {
-    const arr = CFG.ensemble[key] || [];
-    const all = CFG.sessions.filter((s, i) => arr[i] === name);
-    const shown = fcShownSessions(all);
-    if (!shown.length) return "";
-    const chips = shown.map((s) => `<span class="chip">${esc(chipLabel(s))}</span>`).join("");
-    return `<button type="button" class="fc-rc" data-fc="${esc(name)}" data-fc-kind="ensemble" aria-label="${esc(name)} 앙상블 ${esc(key)}, 배역 보기">
-      <span class="ph"><img src="${esc(actorPhotoUrl(name, "ensemble"))}" alt="" decoding="async"></span>
-      <span class="bd"><span class="nm">${esc(name)}</span><span class="chips">${chips}</span></span></button>`;
+
+  function fcPickerHtml() {
+    const cur = fcCurSession(), curNo = cur ? Number(cur.no) : null;
+    const weeks = CFG.weeks.map((w) => {
+      const list = CFG.sessions.filter((s) => s.week === w.id);
+      if (!list.length) return "";
+      const chips = list.map((s) => `<button type="button" class="fc-ep" data-fcsess="${s.no}" aria-pressed="${Number(s.no) === curNo}" aria-label="${s.no}회차 ${esc(dateLabel(s))} ${esc(s.part || "")} ${esc(s.time || "")}">${s.no}회</button>`).join("");
+      return `<div class="fc-week"><div class="fc-weeklbl"><b>${esc(w.label || "")}</b><span>${esc(fcWeekRange(w))}</span></div><div class="fc-epgrid" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))" role="group" aria-label="${esc(w.label || "")} 회차 선택">${chips}</div></div>`;
+    }).join("");
+    const sum = cur ? `<p class="fc-now" aria-live="polite"><span class="fc-now-k">선택 회차</span><b>${cur.no}회차</b><span class="fc-now-v">${esc(dateLabel(cur))} ${esc(cur.part || "")} ${esc(cur.time || "")}</span></p>` : "";
+    return `<div class="fc-picker">${weeks}</div>${sum}`;
   }
-  function ensembleListHtml() {
-    const keys = Object.keys(CFG.ensemble || {});
-    const groups = [];
-    for (const key of keys) {
-      const arr = CFG.ensemble[key] || [];
-      const actors = [];
-      arr.forEach((n) => { if (n && !actors.includes(n)) actors.push(n); });
-      if (!actors.length) continue;
-      const cards = actors.map((n) => ensembleCardHtml(n, key)).filter(Boolean);
-      if (!cards.length) continue;
-      groups.push(`<div class="fc-ensgrp"><div class="fc-ensttl">${esc(key)}</div><div class="fc-rolegrid">${cards.join("")}</div></div>`);
-    }
-    if (!groups.length) return "";
-    return `<article class="fc-block fc-block-ens"><div class="fc-head"><h3>앙상블</h3><span class="fc-en">ENSEMBLE</span></div>${groups.join("")}</article>`;
+
+  function fcRoleCardHtml(name, roleLabel, kind) {
+    return `<button type="button" class="fc-gc${kind === "ensemble" ? " ens" : ""}" data-fc="${esc(name)}" data-fc-kind="${kind}" aria-label="${esc(roleLabel)} ${esc(name)}, 배우 정보 보기">
+      <span class="fc-grole">${esc(roleLabel)}</span>
+      <span class="fc-gph"><img src="${esc(actorPhotoUrl(name, kind))}" alt="" decoding="async"></span>
+      <span class="fc-gnm">${esc(name)}</span>
+    </button>`;
+  }
+  function fcEmptyCardHtml(roleLabel) {
+    return `<div class="fc-gc fc-gempty" aria-label="${esc(roleLabel)} 배역 미정">
+      <span class="fc-grole">${esc(roleLabel)}</span>
+      <span class="fc-gph"><span class="fc-gdash" aria-hidden="true">—</span></span>
+      <span class="fc-gnm">—</span>
+    </div>`;
+  }
+  function fcGridRowHtml(row, no) {
+    const cards = row.items.map((it) => {
+      if (row.type === "ens") {
+        const key = it[0], label = it[1];
+        const arr = CFG.ensemble[key] || [];
+        const name = arr[Number(no) - 1];
+        return name ? fcRoleCardHtml(name, label, "ensemble") : fcEmptyCardHtml(label);
+      }
+      const name = castOf(it, no);
+      return name ? fcRoleCardHtml(name, it, "lead") : fcEmptyCardHtml(it);
+    }).join("");
+    return `<div class="fc-grow cols-${row.cols}">${cards}</div>`;
   }
   function fullcastListHtml() {
-    const parts = []; let buf = [];
-    const flush = () => { if (buf.length) { parts.push(`<div class="fc-grid singles">${buf.join("")}</div>`); buf = []; } };
-    for (const r of CFG.castRoles) {
-      const key = roleKey(r);
-      if (!Array.isArray(CFG.castTable[key])) continue;
-      const actors = roleActors(key);
-      if (!actors.length) continue;
-      if (actors.length === 1) { const c = singleCardHtml(actors[0], key, r.kr); if (c) buf.push(c); continue; }
-      const cards = actors.map((n) => roleCardHtml(n, key, r.kr, r.tier === "lead")).filter(Boolean);
-      if (!cards.length) continue;
-      flush();
-      parts.push(`<article class="fc-block"><div class="fc-head"><h3>${roleHeadHtml(r.kr)}</h3><span class="fc-en">${esc(r.en || "")}</span></div><div class="fc-rolegrid${r.tier === "lead" ? " lead" : ""}">${cards.join("")}</div></article>`);
-    }
-    flush();
-    const ens = ensembleListHtml(); if (ens) parts.push(ens);
-    return parts.join("");
-  }
-  function fcSegHtml() {
-    const items = [["all", "전체", ""]].concat(CFG.weeks.map((w) => [w.id, w.label, w.sessionRange || ""]));
-    return items.map(([k, l, s]) => `<button type="button" data-fcteam="${esc(k)}" aria-pressed="${fcState.week === k}"><b>${esc(l)}</b>${s ? `<small>${esc(s)}</small>` : ""}</button>`).join("");
-  }
-  function fcSessHtml() {
-    const list = CFG.sessions.filter((s) => fcState.week === "all" || s.week === fcState.week);
-    return list.map((s) => `<button type="button" data-fcsess="${s.no}" aria-pressed="${Number(fcState.session) === Number(s.no)}" aria-label="${s.no}회차 ${esc(dateLabel(s))} ${esc(s.part)} ${esc(s.time)}">${s.no}회차</button>`).join("");
+    const cur = fcCurSession();
+    if (!cur) return `<p class="fc-emptyline">회차 정보가 없어요. content.js 의 sessions 를 확인해 주세요.</p>`;
+    return FC_GRID_ROWS.map((r) => fcGridRowHtml(r, Number(cur.no))).join("");
   }
   function buildFullcast() {
     const host = $("#fullcast"); if (!host) return;
     host.innerHTML = `<header class="fc-intro"><p class="fc-eyebrow">FACADE</p><p class="fc-title" aria-hidden="true">CAST</p><span class="fc-rule" aria-hidden="true"></span></header>
-      <div class="fc-teambar"><div class="fc-seg" role="group" aria-label="주차별로 보기"></div><div class="fc-sess" role="group" aria-label="회차별로 보기"></div></div><div class="fc-list"></div>`;
-    const segEl = host.querySelector(".fc-seg"), sessEl = host.querySelector(".fc-sess"), listEl = host.querySelector(".fc-list");
-    const draw = () => { segEl.innerHTML = fcSegHtml(); sessEl.innerHTML = fcSessHtml(); listEl.innerHTML = fullcastListHtml(); };
+      <div class="fc-teambar"><div class="fc-pickerhost"></div></div><div class="fc-list"></div>`;
+    const pickerHost = host.querySelector(".fc-pickerhost"), listEl = host.querySelector(".fc-list");
+    const draw = () => { pickerHost.innerHTML = fcPickerHtml(); listEl.innerHTML = fullcastListHtml(); };
     const setTop = () => { const tb = $("#tabs"); host.style.setProperty("--fc-top", (tb ? tb.offsetHeight : 64) + "px"); };
     setTop();
     if (!host._bound) {
       host._bound = true;
       host.addEventListener("click", (ev) => {
-        const tb = ev.target.closest("[data-fcteam]");
-        if (tb) { fcState.week = tb.dataset.fcteam; fcState.session = null; draw(); return; }
         const ts = ev.target.closest("[data-fcsess]");
         if (ts) {
           const no = Number(ts.dataset.fcsess);
-          if (Number(fcState.session) === no) fcState.session = null;
-          else { const s = sessByNo(no); fcState.session = no; if (s) fcState.week = s.week; }
-          draw(); return;
+          if (Number(fcState.session) !== no) {
+            fcState.session = no; draw();
+            const b = host.querySelector(`[data-fcsess="${no}"]`); if (b) { try { b.focus({ preventScroll: true }); } catch (_) {} }
+          }
+          return;
         }
         const a = ev.target.closest("[data-fc]"); if (a) openActorSheet(a.dataset.fc, a);
       });
@@ -1112,8 +1050,7 @@
   window.addEventListener("message", (ev) => {
     if (!ev.data || ev.data.type !== "site-config-preview") return;
     CFG = normalize(ev.data.config);
-    castState.week = (CFG.weeks[0] && CFG.weeks[0].id) || ""; castState.date = null;
-    fcState.week = "all"; fcState.session = null;
+    fcState.session = null;
     renderApp();
     if ($("#castbody")) renderCastPane();
   });
