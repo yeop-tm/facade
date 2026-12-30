@@ -167,6 +167,7 @@ img{max-width:100%;display:block}
 .btn:hover{background:linear-gradient(180deg,#a3262a,#7b1a1d)}
 .btn:active{transform:scale(.985)}
 .btn:disabled{background:#26262e;color:#9a948a;cursor:not-allowed;box-shadow:none}
+#openBtn.checking{opacity:.65;cursor:progress}
 .btn.soft{background:#26262e;color:#d5d0c7;box-shadow:none}
 .ferr{color:var(--red-hi);font-size:.82rem;margin-top:8px;line-height:1.4}
 .ferr:empty{display:none}

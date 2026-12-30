@@ -694,10 +694,26 @@
 
   function onBookPop() { _bkClosing = false; const cb = _bkAfter; _bkAfter = null; destroyBooking(); if (typeof cb === "function") setTimeout(cb, 0); }
 
-  function openBooking(preselect) {
+  let _bkOpening = false;
+  async function openBooking(preselect) {
     if (!CFG.booking.enabled) return;
-    if (sheet) return;
-    if (isBookingClosed()) { showBookingClosedNotice(); return; }
+    if (sheet || _bkOpening) return;
+    _bkOpening = true;
+    try {
+      /* 시트에서 booking.closed 를 바꾼 직후 페이지를 새로고침하지 않고 눌러도(다른 앱에 다녀와 탭 복귀·bfcache 포함)
+         최신 값을 보장하기 위해 클릭 시점에 시트 설정을 다시 확인한다. 진행 중인 확인이 있으면 끝날 때까지 기다린다. */
+      if (!manualConfig && CFG.booking.scriptUrl) {
+        const btn = $("#openBtn");
+        if (btn) { btn.setAttribute("aria-busy", "true"); btn.classList.add("checking"); }
+        try { await loadSheetConfig({ live: true, maxAge: 8000 }); }
+        finally { if (btn) { btn.removeAttribute("aria-busy"); btn.classList.remove("checking"); } }
+      }
+      if (!CFG.booking.enabled) return;
+      if (isBookingClosed()) { showBookingClosedNotice(); return; }
+      openBookingSheet(preselect);
+    } finally { _bkOpening = false; }
+  }
+  function openBookingSheet(preselect) {
     state.week = ""; state.sessionNo = null; state.people = 1;
     if (preselect && preselect.week) state.week = preselect.week;
     if (preselect && preselect.sessionNo) { const s = sessByNo(preselect.sessionNo); if (s) { state.sessionNo = s.no; state.week = s.week; } }
@@ -1094,16 +1110,45 @@
 
   /* ---------------- 시트 설정(선택) 불러오기 ---------------- */
   let manualConfig = false;
-  async function loadSheetConfig() {
-    if (!CFG.booking.scriptUrl) return;
-    try {
-      const u = new URL(CFG.booking.scriptUrl); u.searchParams.set("action", "config");
-      const r = await fetch(u.toString()); const j = await r.json();
-      if (manualConfig) return;
-      if (j && j.ok && j.config) applySheetConfig(j.config);
-    } catch (_) {}
+  let _cfgLoading = null;   // 진행 중인 config 요청 — 중복 호출은 같은 요청을 공유
+  let _cfgFetchedAt = 0;    // 마지막으로 시트 설정을 받아온 시각(ms)
+  /* opts.maxAge: 이 시간(ms) 안에 받아온 설정이 있으면 네트워크를 다시 부르지 않음
+     opts.live: 실행 중 갱신일 때 화면도 다시 그림 */
+  function loadSheetConfig(opts) {
+    if (!CFG.booking.scriptUrl || manualConfig) return Promise.resolve(false);
+    if (_cfgLoading) return _cfgLoading;
+    const maxAge = (opts && typeof opts.maxAge === "number") ? opts.maxAge : 0;
+    if (maxAge > 0 && _cfgFetchedAt && (Date.now() - _cfgFetchedAt) < maxAge) return Promise.resolve(false);
+    _cfgLoading = (async () => {
+      try {
+        const u = new URL(CFG.booking.scriptUrl);
+        u.searchParams.set("action", "config");
+        u.searchParams.set("_t", String(Date.now()));   // 브라우저·중간 캐시에 이전 응답이 남지 않도록
+        const r = await fetch(u.toString(), { cache: "no-store" });
+        const j = await r.json();
+        _cfgFetchedAt = Date.now();
+        if (manualConfig) return false;
+        if (j && j.ok && j.config) {
+          const changed = applySheetConfig(j.config);
+          if (changed && opts && opts.live) redrawAfterConfigChange();
+          return changed;
+        }
+      } catch (_) {
+        /* 받지 못하면 마지막으로 받아 둔 설정으로 계속 동작 */
+      } finally { _cfgLoading = null; }
+      return false;
+    })();
+    return _cfgLoading;
+  }
+  /* 시트 설정이 실행 중에 바뀌면 이미 그려진 화면도 맞춰 갱신(보던 탭 유지) */
+  function redrawAfterConfigChange() {
+    if (sheet) { renderCtaBar(); return; }   // 예매 시트 작성 중이면 하단 버튼만 갱신
+    const at = activeTab;
+    renderApp();
+    activeTab = at; markChips();
   }
   function applySheetConfig(map) {
+    const before = JSON.stringify(CFG);
     const rows = (CFG.performance.rows || []);
     const setRow = (k, v) => { if (v === undefined || v === null || v === "") return; const r = rows.find((x) => x.key === k); if (r) r.value = String(v); };
     if (map["performance.eyebrow"]) CFG.performance.eyebrow = map["performance.eyebrow"];
@@ -1129,6 +1174,7 @@
     if (map["booking.manageLabel"]) CFG.booking.manageLabel = map["booking.manageLabel"];
     if (map["booking.closed"] !== undefined && map["booking.closed"] !== null && String(map["booking.closed"]).trim() !== "") CFG.booking.closed = parseBookingClosed(map["booking.closed"]);
     if (map["booking.closedMessage"]) CFG.booking.closedMessage = String(map["booking.closedMessage"]);
+    return JSON.stringify(CFG) !== before;
   }
 
   /* ---------------- 전체 렌더 ---------------- */
@@ -1153,6 +1199,14 @@
     await loadSheetConfig();
     renderApp();
     if ($("#castbody")) renderCastPane();
+    // 구글 시트 등 다른 앱에 다녀와 페이지로 돌아오면 시트 설정을 다시 확인 — ON/OFF 변경이 새로고침 없이 반영
+    const recheckConfig = () => {
+      if (document.hidden || manualConfig) return;
+      loadSheetConfig({ live: true, maxAge: 1000 });
+    };
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) recheckConfig(); });
+    window.addEventListener("pageshow", (e) => { if (e.persisted) recheckConfig(); });
+    window.addEventListener("focus", recheckConfig);
     window.addEventListener("load", () => setTimeout(() => { $$('#sec-detail img[loading="lazy"]').forEach((im) => { im.loading = "eager"; }); }, 1500));
     window.addEventListener("resize", () => { const host = $("#fullcast"); if (host) host.style.setProperty("--fc-top", ($("#tabs") ? $("#tabs").offsetHeight : 64) + "px"); }, { passive: true });
   }
