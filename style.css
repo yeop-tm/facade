@@ -139,9 +139,9 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .tab::after{content:"";position:absolute;left:0;right:0;top:-2px;bottom:-2px}
 .tabs{position:sticky;top:0;z-index:10;background:rgba(12,12,15,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line);overflow-x:auto}
 .tabs::-webkit-scrollbar{display:none}
-.tab{position:relative;flex:none;border:1px solid rgba(255,255,255,.12);background:#17171d;color:var(--ink-soft);border-radius:999px;padding:10px 13px;font-size:.87rem;cursor:pointer;white-space:nowrap;font-weight:500;transition:border-color .15s,background .15s,color .15s}
-.tab:not(.on):hover{border-color:rgba(224,190,108,.45);background:#1c1c23;color:var(--ink)}
-.tab.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.tab{position:relative;flex:none;border:none;background:rgba(255,255,255,.06);color:#e8e2d8;border-radius:999px;padding:10px 13px;font-size:.87rem;cursor:pointer;white-space:nowrap;font-weight:500;transition:background .15s,color .15s}
+.tab:not(.on):hover{background:rgba(255,255,255,.12);color:#fff}
+.tab.on{background:var(--red);color:#fff;font-weight:700}
 .tabpanes{padding:0 20px 24px}
 .pane{scroll-margin-top:64px;padding:24px 0}
 .pane:not(:first-child){border-top:1px solid var(--line)}
@@ -175,8 +175,8 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .cta-2 .btn{width:auto}
 .cta-2 #manageBtn{flex:4}
 .cta-2 #openBtn{flex:6}
-.btn-ghost{background:#1c1c23;color:var(--gold-hi);border:1.5px solid rgba(224,190,108,.5);font-size:.96rem;box-shadow:none}
-.btn-ghost:hover{background:rgba(224,190,108,.10);border-color:var(--gold)}
+.btn-ghost{background:#2c2c2d;color:#f7f3ec;border:none;font-size:.96rem;font-weight:700;box-shadow:none}
+.btn-ghost:hover{background:#3f3e3f;color:#fff}
 .m-desc{font-size:.9rem;color:var(--ink-soft);line-height:1.6;margin-bottom:20px}
 .mcard{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px;background:var(--paper-2)}
 .mcard .mrow{display:flex;justify-content:space-between;gap:12px;padding:4px 0;font-size:.93rem}
