@@ -636,7 +636,6 @@
     const avKind = (wantEns && actorPhotoRaw(name, "ensemble")) ? "ensemble" : (hasLead && actorPhotoRaw(name, "lead") ? "lead" : (actorPhotoRaw(name, "ensemble") ? "ensemble" : "lead"));
     const roleLine = roleDisplayLabel(fromRole) || main.join(" · ") || "앙상블";
     const roleEns = roleLine.indexOf("앙상블") === 0;
-    const count = faces.reduce((n, f) => n + f.sessions.length, 0);
     const hasPhoto = !!actorPhotoRaw(name, avKind);
     const ov = document.createElement("div"); ov.className = "fc-ov";
     ov.innerHTML = `<div class="fc-sh" role="dialog" aria-modal="true" aria-label="${esc(name)} 배우 정보">
@@ -645,7 +644,6 @@
         <div class="bph${hasPhoto ? "" : " ph"}" data-kind="${esc(avKind)}"><img src="${esc(actorPhotoUrl(name, avKind))}" alt="${esc(name)}"></div>
         <h4>${esc(name)}</h4>
         <p class="role${roleEns ? " ens" : ""}">${esc(roleLine)}</p>
-        <p class="cnt">출연 ${count}회</p>
       </div>
       <div class="sched">${actorSchedHtml(faces)}</div>
       <div class="shfoot"><button type="button" class="close">닫기</button></div>
