@@ -7,6 +7,9 @@
 - 브라우저에서 여는 **간편 편집기 `editor.html`**(실시간 미리보기 + `content.js` 내려받기)을 함께 넣었습니다.
 - 예매 신청/내역 확인은 **Google Apps Script 웹앱 + 구글 시트**로 저장됩니다. (시트는 이미 만들어 두었습니다 — 아래 링크)
 
+> 🔗 **대표 배포 주소**: https://facade-ticket.vercel.app/  
+> 🗂️ **백업(원본 미러)**: https://yeop-tm.github.io/facade/
+
 ---
 
 ## 1. 폴더 구성
@@ -138,8 +141,8 @@ ticket-site/
 `index.html`을 파일 그대로 보내면 카톡에서 열기 불편하니, 아래 중 하나에 올려 `https://…` 주소를 공유하세요.
 
 - **Netlify Drop** — https://app.netlify.com/drop 에 이 폴더를 통째로 끌어다 놓으면 끝(가장 쉬움). `Site settings → Change site name`으로 주소를 정할 수 있습니다.
-- **GitHub Pages** — 새 저장소에 파일을 올리고 `Settings → Pages → Branch: main / (root)` 저장 → `https://<아이디>.github.io/<저장소>/`.
-- **Vercel** — 폴더를 끌어다 놓거나 GitHub 저장소를 Import. 프레임워크 없음(Other)으로 배포.
+- **Vercel** — 폴더를 끌어다 놓거나 GitHub 저장소를 Import. 프레임워크 없음(Other)으로 배포. **현재 대표 배포 주소** `https://facade-ticket.vercel.app/`는 `yeop-tm/facade` 저장소와 자동 배포로 연결되어 있습니다.
+- **GitHub Pages** — 새 저장소에 파일을 올리고 `Settings → Pages → Branch: main / (root)` 저장 → `https://<아이디>.github.io/<저장소>/`. 현재 `https://yeop-tm.github.io/facade/`가 백업(원본 미러)으로 남아 있습니다.
 
 어느 경우든 **HTTPS**로 열리고, 위 Apps Script URL은 `모든 사용자` 액세스라 로그인 없이 접수됩니다.
 `twofold-ticket.kr`처럼 검색에 노출되지 않게 하려면 `<meta name="robots" content="noindex…">`가 이미 들어 있고, 필요하면 Netlify/GitHub에서 비공개·비밀번호 설정을 따로 하세요.
