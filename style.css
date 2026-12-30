@@ -306,18 +306,18 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .fc{--fc-stage:#0B0B0D;--fc-stage2:#141417;--fc-line:#2A2A30;--fc-bone:#EEEBE5;--fc-dim:#A7A29B;--fc-faint:#8a857e;
     --fc-frost:#AFC3D6;--fc-blood:#E0242C;--fc-blood-t:#F0575C;--fc-accent:#B9B3AA;--fc-ease:cubic-bezier(.22,.61,.36,1);
     --fc-en:"Cinzel","Trajan Pro","Times New Roman",serif;
-    margin:0;border-radius:12px;background:var(--fc-stage);color:var(--fc-bone);padding-bottom:8px;-webkit-font-smoothing:antialiased}
+    margin:0 -20px;border:none;border-radius:0;background:transparent;box-shadow:none;color:var(--fc-bone);padding-bottom:10px;-webkit-font-smoothing:antialiased}
 .fc button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;text-align:inherit}
 .fc button:focus-visible{outline:2px solid var(--fc-bone);outline-offset:2px;border-radius:8px}
 .fc img{display:block;max-width:100%}
-.fc-intro{padding:26px 16px 20px}
+.fc-intro{padding:24px 20px 20px}
 .fc-eyebrow{font-family:var(--fc-en);font-size:.74rem;letter-spacing:.5em;color:var(--fc-blood-t);font-weight:700}
 .fc-title{font-family:var(--fc-en);font-weight:700;font-size:clamp(2.6rem,13vw,3.3rem);line-height:1;letter-spacing:.14em;margin:8px 0 0 -.03em;
     background:linear-gradient(90deg,var(--fc-bone) 0 49.5%,var(--fc-blood) 49.5% 100%);-webkit-background-clip:text;background-clip:text;color:transparent;width:max-content;max-width:100%}
 .fc-rule{display:block;height:1px;margin-top:14px;background:linear-gradient(90deg,rgba(238,235,229,.35),rgba(224,36,44,.6))}
 /* 회차 선택(항상 딱 1개 회차) — 위쪽 탭 바로 아래에 붙어 다닌다 */
-.fc-teambar{position:relative;z-index:1;background:#0b0b0d;border-top:1px solid var(--fc-line);border-bottom:1px solid var(--fc-line);padding:8px 12px 7px;scroll-margin-top:calc(var(--fc-top,63px) + 4px)}
-.fc-nowbar{position:sticky;top:var(--fc-top,63px);z-index:9;background:rgba(11,11,13,.95);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);padding:5px 12px 6px;border-bottom:1px solid rgba(224,190,108,.22);box-shadow:0 8px 18px rgba(0,0,0,.32)}
+.fc-teambar{position:relative;z-index:1;background:transparent;border-top:1px solid rgba(238,235,229,.10);border-bottom:1px solid rgba(238,235,229,.10);padding:9px 20px 8px;scroll-margin-top:calc(var(--fc-top,63px) + 4px)}
+.fc-nowbar{position:sticky;top:var(--fc-top,63px);z-index:9;background:rgba(11,11,13,.92);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);padding:5px 20px 6px;border-bottom:1px solid rgba(224,190,108,.22);box-shadow:0 8px 18px rgba(0,0,0,.32)}
 .fc-nowbar:empty{display:none}
 .fc-picker{display:flex;flex-direction:column;gap:9px}
 .fc-week+.fc-week{padding-top:8px;border-top:1px solid rgba(238,235,229,.09)}
@@ -356,15 +356,15 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .fc-now-caret{display:inline-block;font-size:10px;line-height:1;color:#D9B45B;transform:translateY(-1px)}
 
 /* 상세 캐스팅 — 한 회차씩 6줄 고정 그리드 (배역 라벨 작게 · 사진 · 이름 가운데 정렬) */
-.fc-list{padding:18px 14px 10px}
+.fc-list{padding:18px 20px 12px}
 .fc-grow{display:grid;gap:7px;margin-bottom:14px}
 .fc-grow:last-child{margin-bottom:6px}
 /* 2열 조연 rows — 3열 주연 카드 폭의 87%: 3열 카드=(100%-14px)/3, 그 0.87≈(100%-14px)*.29, 가운데 정렬 */
 .fc-grow.cols-2{grid-template-columns:repeat(2,calc((100% - 14px) * .29));justify-content:center}
 .fc-grow.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fc-grow.cols-4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.fc-grow .fc-gc{display:flex;flex-direction:column;align-items:stretch;width:100%;min-width:0;padding:4px 4px 6px;border-radius:11px;background:var(--fc-stage2);border:1px solid var(--fc-line);overflow:hidden;transition:border-color .25s var(--fc-ease),transform .2s var(--fc-ease)}
-.fc-grow .fc-gc:hover{border-color:#4a4a55}
+.fc-grow .fc-gc{display:flex;flex-direction:column;align-items:stretch;width:100%;min-width:0;padding:4px 4px 6px;border-radius:11px;background:rgba(14,14,18,.72);border:1px solid rgba(238,235,229,.12);box-shadow:0 6px 16px rgba(0,0,0,.22);overflow:hidden;transition:border-color .25s var(--fc-ease),transform .2s var(--fc-ease),background .25s var(--fc-ease)}
+.fc-grow .fc-gc:hover{border-color:rgba(238,235,229,.26);background:rgba(20,20,25,.82)}
 .fc-grow .fc-gc:active{transform:scale(.985)}
 .fc-grole{display:block;padding:2px 1px 4px;text-align:center;font-size:12px;font-weight:800;letter-spacing:.04em;line-height:1.2;color:#C7C0B6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fc-grow .fc-gc.ens .fc-grole{color:#93A7BA}
@@ -420,8 +420,8 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .fc-ov .close{width:100%;min-height:48px;border-radius:12px;background:#EEEBE5;color:#0B0B0D;font:inherit;font-weight:700;border:0;cursor:pointer}
 .fc-ov button:focus-visible{outline:2px solid #EEEBE5;outline-offset:2px}
 @media (max-width:359px){.fc-ov .srow{gap:3px 8px;padding:7px 10px}.fc-ov .sdate{font-size:.82rem}.fc-ov .stime,.fc-ov .srole{font-size:.74rem}.fc-ov .sno{min-width:34px;padding:3px 6px 4px;font-size:.72rem}}
-@media (max-width:410px){.fc-list{padding-left:12px;padding-right:12px}.fc-grow.cols-4{gap:4px}.fc-grow.cols-4 .fc-gc{padding-left:2px;padding-right:2px}.fc-grow.cols-4 .fc-grole{font-size:11px;letter-spacing:0;padding-left:0;padding-right:0}}
-@media (max-width:359px){.fc-list{padding-left:10px;padding-right:10px}.fc-grow.cols-4{gap:3px}.fc-grow.cols-4 .fc-gc{padding-left:1px;padding-right:1px}.fc-grow.cols-4 .fc-grole{font-size:10.5px;letter-spacing:-.02em}.fc-gnm{font-size:.74rem}}
+@media (max-width:410px){.fc-list{padding-left:16px;padding-right:16px}.fc-grow.cols-4{gap:4px}.fc-grow.cols-4 .fc-gc{padding-left:2px;padding-right:2px}.fc-grow.cols-4 .fc-grole{font-size:11px;letter-spacing:0;padding-left:0;padding-right:0}}
+@media (max-width:359px){.fc-list{padding-left:14px;padding-right:14px}.fc-grow.cols-4{gap:3px}.fc-grow.cols-4 .fc-gc{padding-left:1px;padding-right:1px}.fc-grow.cols-4 .fc-grole{font-size:10.5px;letter-spacing:-.02em}.fc-gnm{font-size:.74rem}}
 @media (max-width:359px){.fc-now-change-t{display:none}}
 @media (max-width:339px){.fc-now{column-gap:6px;padding:7px 9px 7px 11px}.fc-now-main{font-size:14px;gap:4px}.fc-now-side{gap:5px}.fc-now-time{padding:4px 9px 5px;font-size:16px}}
 @media (prefers-reduced-motion:reduce){.fc *,.fc-ov,.fc-ov *{transition:none!important}}
