@@ -639,14 +639,14 @@ window.SITE_CONFIG = {
     "openLabel": "예매하기",
     "closedLabel": "예매 마감",
     "manageLabel": "예매 내역 확인",
-    "scriptUrl": "",
-    "demoMode": true,
+    "scriptUrl": "https://script.google.com/macros/s/AKfycbwMT5YYtC5oLakY3Wa1AQmbz_TT_kZb-bVb6up2sDvrAdtEdvEIT8F5ic-qeJljnCeTQg/exec",
+    "demoMode": false,
     "maxPerPerson": 10,
     "privacyNote": "수집한 개인정보(이름·연락처)는 본 공연 예매·안내 목적 외에는 사용하지 않으며, 공연 종료 후 파기합니다.",
     "agreeText": "위 개인정보 수집·이용에 동의합니다",
     "doneNoticeHtml": "공연 장소와 상세 내용은 <b>공연 전날 문자 메시지</b>로 발송됩니다.<br><b>문자 메시지를 꼭 확인해주세요!</b>",
     "doneFooter": "예매 변경·취소는 초대해주신 배우에게 문의해 주세요.",
-    "demoNotice": "데모 모드 — 지금 접수한 예매는 이 브라우저에만 저장됩니다. 실제 접수는 Apps Script 웹앱 URL을 연결하면 구글 시트에 기록됩니다."
+    "demoNotice": ""
   }
 };
 
