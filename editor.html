@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🎟️ 예매 페이지 간편 편집기</title>
+<style>
+  :root{--red:#9B2226;--red-d:#741619;--ink:#1b1714;--muted:#736a5e;--line:#e2dcd0;--bg:#f4f1ea;--paper:#fff;--gold:#B08D3C;--gold-bg:#fdf7ea;--gold-line:#ecdcb8;--gold-ink:#6b5d43}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'Pretendard Variable',Pretendard,-apple-system,BlinkMacSystemFont,system-ui,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;font-size:14px;line-height:1.5}
+  button,input,select,textarea{font-family:inherit;font-size:14px}
+  header.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:10px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  header.top h1{font-size:17px;margin:0;font-weight:800}
+  header.top .sp{flex:1}
+  .btn{border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:8px 13px;font-weight:700;cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:var(--red);color:var(--red)}
+  .btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+  .btn.primary:hover{background:var(--red-d);color:#fff}
+  .btn.gold{background:var(--gold-bg);border-color:var(--gold-line);color:var(--gold-ink)}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:18px;padding:18px;max-width:1480px;margin:0 auto;align-items:start}
+  @media (max-width:1080px){.layout{grid-template-columns:1fr}.pvcol{display:none}}
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:14px;overflow:hidden}
+  .card > summary{cursor:pointer;padding:13px 16px;font-weight:800;font-size:15px;list-style:none;display:flex;align-items:center;gap:8px;background:#fff}
+  .card > summary::-webkit-details-marker{display:none}
+  .card > summary::before{content:"▸";color:var(--muted);font-size:12px;transition:transform .15s}
+  .card[open] > summary::before{transform:rotate(90deg)}
+  .card > summary small{font-weight:500;color:var(--muted);font-size:12px;margin-left:auto}
+  .card .body{padding:4px 16px 16px;border-top:1px solid var(--line)}
+  .row{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;align-items:center;margin:10px 0}
+  .row > label{color:var(--muted);font-size:12.5px;font-weight:600}
+  .row.top{align-items:start}
+  input[type=text],input[type=url],input[type=number],select,textarea{width:100%;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff;color:var(--ink)}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(155,34,38,.1)}
+  textarea{min-height:110px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55}
+  .hint{color:var(--muted);font-size:12px;margin-top:3px}
+  table.t{width:100%;border-collapse:collapse}
+  table.t th,table.t td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:left;font-size:12.5px;vertical-align:middle}
+  table.t th{color:var(--muted);font-weight:600;font-size:11.5px;white-space:nowrap}
+  table.t input[type=text],table.t select{padding:5px 6px;font-size:12.5px;border-radius:6px}
+  table.t input[type=number]{padding:5px 6px;font-size:12.5px;width:70px}
+  .scrollx{overflow-x:auto}
+  .casttbl input[type=text]{min-width:58px;text-align:center}
+  .casttbl td:first-child{white-space:nowrap;font-weight:700}
+  .chipmini{display:inline-block;background:#f1ede4;border-radius:6px;padding:1px 6px;font-size:11px;color:var(--muted)}
+  .pvcol{position:sticky;top:64px}
+  .phone{background:#fff;border:1px solid var(--line);border-radius:22px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+  .phone iframe{width:100%;height:calc(100vh - 150px);min-height:560px;border:0;border-radius:14px;background:#fff;display:block}
+  .pvbar{display:flex;align-items:center;gap:8px;padding:2px 6px 10px;font-size:12px;color:var(--muted)}
+  .pvbar .dot{width:8px;height:8px;border-radius:50%;background:#d9d2c6;display:inline-block;margin-right:4px}
+  .noticebox{background:var(--gold-bg);border:1px solid var(--gold-line);color:var(--gold-ink);border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.6;margin-bottom:12px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,10px);background:#1b1714;color:#fff;padding:10px 18px;border-radius:999px;opacity:0;transition:.25s;z-index:99;pointer-events:none}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .mini{font-size:11.5px;padding:5px 9px;border-radius:7px}
+  .inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .check{display:inline-flex;align-items:center;gap:6px}
+  .swatch{width:34px;height:44px;border-radius:6px;object-fit:cover;border:1px solid var(--line);background:#f1ede4;flex:none}
+  .imgrow{display:grid;grid-template-columns:34px minmax(0,1fr) 140px auto;gap:8px;align-items:center;margin:8px 0}
+  .imgrow2{display:grid;grid-template-columns:minmax(0,1fr) 150px auto;gap:8px;align-items:center;margin:8px 0}
+  @media (max-width:1400px){.imgrow{grid-template-columns:34px minmax(0,1fr) auto}.imgrow .alt{grid-column:2 / -1}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🎟️ 예매 페이지 간편 편집기</h1>
+  <span class="chipmini" id="fileState">content.js 불러오는 중…</span>
+  <span class="sp"></span>
+  <label class="btn">content.js 불러오기<input type="file" id="loadFile" accept=".js,.json,.txt" style="display:none"></label>
+  <button class="btn gold" id="copySheetTsv">시트용 문구 TSV 복사</button>
+  <button class="btn primary" id="downloadBtn">content.js 다운로드</button>
+</header>
+
+<div class="layout">
+  <div class="left">
+    <div class="noticebox">
+      <b>사용법</b> — 왼쪽에서 글씨·회차·캐스팅을 고치면 오른쪽 미리보기에 바로 보여요.
+      다 고친 뒤 <b>content.js 다운로드</b>를 누르고, 내려받은 파일로 기존 <code>content.js</code>를 바꿔치기하면 끝입니다.
+      이미지는 <code>images/</code> 폴더에 파일을 넣고 경로만 적는 방법을 권장해요(파일 선택으로 DataURL 넣기도 가능하지만 파일이 무거워져요).<br />
+      예매 관리 시트: <a href="https://docs.google.com/spreadsheets/d/1ig8Z21bV30r_n4__Ut5UPqq90KWrorieygaZjIxQb-g/edit" target="_blank" rel="noopener">🎭 FACADE 예매 관리 시트 열기</a> · Apps Script 코드는 <code>apps-script/Code.gs</code> (배포 방법은 README 4번)
+    </div>
+
+    <details class="card" open>
+      <summary>① 기본 정보 · 공연 개요 <small>제목, 기간, 시간, 안내 배너</small></summary>
+      <div class="body">
+        <div class="row"><label>페이지 제목 (탭)</label><input type="text" data-bind="site.title" /></div>
+        <div class="row"><label>공유 제목</label><input type="text" data-bind="site.shareTitle" /></div>
+        <div class="row"><label>공유 설명</label><input type="text" data-bind="site.shareDescription" /></div>
+        <div class="row"><label>카카오 JS 키</label><input type="text" data-bind="site.kakaoJsKey" placeholder="비워 두면 카톡 공유 대신 링크 복사" /><div class="hint">developers.kakao.com 에서 받은 JavaScript 키 (선택)</div></div>
+        <div class="row"><label>상단 작은 문구</label><input type="text" data-bind="performance.eyebrow" /></div>
+        <div class="row"><label>공연명 (H1)</label><input type="text" data-bind="performance.title" /></div>
+        <div class="row"><label>부제 (by)</label><input type="text" data-bind="performance.byline" /></div>
+        <div class="row top"><label>안내 배너</label><textarea data-bind="performance.notice" style="min-height:54px" placeholder='예: 본 예매 페이지는 <b>초청 관객 전용</b>입니다.'></textarea></div>
+        <div id="rowsBox"></div>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>② 공지사항 · 유의사항 <small>HTML 목록 (&lt;li&gt; 한 줄이 항목 하나)</small></summary>
+      <div class="body">
+        <div class="row top"><label>공지사항 탭</label><textarea data-bind="noticeHtml"></textarea></div>
+        <div class="row top"><label>유의사항 탭</label><textarea data-bind="notesHtml"></textarea></div>
+        <div class="hint">예: <code>&lt;ul class="blt"&gt;&lt;li&gt;내용&lt;/li&gt;&lt;/ul&gt;</code> — 굵게는 <code>&lt;b&gt;내용&lt;/b&gt;</code></div>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>③ 이미지 <small>포스터 · 단체사진 · 공연 안내 · 캐스팅 보드</small></summary>
+      <div class="body">
+        <div class="row"><label>상단 이미지 비율</label><div class="inline"><input type="number" data-size="hero.0" style="width:90px" /> × <input type="number" data-size="hero.1" style="width:90px" /> px<div class="hint">첫 이미지의 가로×세로</div></div></div>
+        <div id="heroSlides"></div>
+        <button class="btn mini" id="addHero">+ 상단 이미지 추가</button>
+        <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
+        <div class="row"><label>공유(썸네일) 이미지</label><div class="imgrow2"><input type="text" data-bind="hero.shareImage" /><input type="file" accept="image/*" data-upload="hero.shareImage" /><img class="swatch" data-preview="hero.shareImage" alt="" /></div></div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
+        <div class="row"><label>공연 안내 이미지</label></div>
+        <div id="detailImages"></div>
+        <button class="btn mini" id="addDetail">+ 공연 안내 이미지 추가</button>
+        <div class="row"><label>공연 안내 비율</label><div class="inline"><input type="number" data-size="detail.0" style="width:90px" /> × <input type="number" data-size="detail.1" style="width:90px" /> px</div></div>
+        <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
+        <div class="row"><label>캐스팅 보드</label><div class="hint">캐스팅 탭에서 날짜를 고르면 보이는 보드 이미지 (크게보기용 full 은 비워도 됨)</div></div>
+        <div id="castBoards"></div>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>④ 회차 12개 <small>날짜 · 시간 · 주차 · 마감</small></summary>
+      <div class="body">
+        <div id="weeksBox"></div>
+        <div class="scrollx"><table class="t" id="sessTbl"></table></div>
+        <div class="hint" style="margin-top:8px">회차 chips·예매 카드는 이 표에서 자동으로 만들어집니다. <b>주차</b>는 위 주차 id(w1/w2)와 같아야 해요.</div>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>⑤ 캐스팅 <small>배역 · 12회차 배정표 · 배우 사진</small></summary>
+      <div class="body">
+        <div class="row"><label>회차 카드 주요 배역</label><input type="text" data-bind="cardCastRoles" data-list="1" /><div class="hint">쉼표(,)로 구분 — 예: 지킬, 루시, 엠마</div></div>
+        <div class="hint" style="margin-top:8px"><b>배역 목록</b> (tier: lead 주연 / rot 교대 / single 고정 · key 는 아래 배정표의 행 이름)</div>
+        <div class="scrollx"><table class="t" id="roleTbl"></table></div>
+        <button class="btn mini" id="addRole" style="margin-top:6px">+ 배역 추가</button>
+        <div class="hint" style="margin-top:14px"><b>배역별 캐스팅표</b> — 오른쪽 12칸이 1~12회차 순서입니다.</div>
+        <div class="scrollx"><table class="t casttbl" id="castTbl"></table></div>
+        <div class="hint" style="margin-top:14px"><b>앙상블 배정표</b> — 배우 상세 창에만 보입니다.</div>
+        <div class="scrollx"><table class="t casttbl" id="ensTbl"></table></div>
+        <div class="hint" style="margin-top:14px"><b>배우 사진</b> — 주연·조연은 <code>images/actors/lead/</code>, 앙상블은 <code>images/actors/ensemble/</code> 폴더에 넣고 경로를 바꾸세요. (같은 배우라도 주연/앙상블 사진이 다를 수 있어 칸을 나눠 두었습니다.)</div>
+        <div class="scrollx"><table class="t" id="photoTbl"></table></div>
+      </div>
+    </details>
+
+    <details class="card">
+      <summary>⑥ 예매 설정 <small>버튼 문구 · Apps Script URL · 데모 모드</small></summary>
+      <div class="body">
+        <div class="row"><label>예매 받기</label><label class="check"><input type="checkbox" data-bind="booking.enabled" data-type="bool" /> 켜짐 (끄면 하단 버튼이 '예매 마감'으로 바뀝니다)</label></div>
+        <div class="row"><label>예매 버튼 문구</label><input type="text" data-bind="booking.openLabel" /></div>
+        <div class="row"><label>마감 버튼 문구</label><input type="text" data-bind="booking.closedLabel" /></div>
+        <div class="row"><label>내역 버튼 문구</label><input type="text" data-bind="booking.manageLabel" /></div>
+        <div class="row"><label>Apps Script URL</label><input type="text" data-bind="booking.scriptUrl" placeholder="https://script.google.com/macros/s/…/exec" /><div class="hint">비워 두면 아래 '데모 모드'로 이 브라우저에만 저장됩니다.</div></div>
+        <div class="row"><label>데모 모드</label><label class="check"><input type="checkbox" data-bind="booking.demoMode" data-type="bool" /> URL이 없을 때 브라우저에만 저장하며 시험</label></div>
+        <div class="row"><label>1인 최대 매수</label><input type="number" data-bind="booking.maxPerPerson" data-type="num" style="width:100px" /></div>
+        <div class="row top"><label>개인정보 안내</label><textarea data-bind="booking.privacyNote" style="min-height:60px"></textarea></div>
+        <div class="row"><label>동의 문구</label><input type="text" data-bind="booking.agreeText" /></div>
+        <div class="row top"><label>완료 안내 문구</label><textarea data-bind="booking.doneNoticeHtml" style="min-height:60px"></textarea></div>
+        <div class="row"><label>완료 하단 문구</label><input type="text" data-bind="booking.doneFooter" /></div>
+        <div class="row top"><label>데모 배너 문구</label><textarea data-bind="booking.demoNotice" style="min-height:54px"></textarea></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="pvcol">
+    <div class="phone">
+      <div class="pvbar"><span class="dot"></span>실시간 미리보기 <span class="sp" style="flex:1"></span><button class="btn mini" id="reloadPv">새로고침</button></div>
+      <iframe id="pv" src="index.html" title="미리보기"></iframe>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="content.js"></script>
+<script>
+(function(){
+  "use strict";
+  const $=(s,r)=> (r||document).querySelector(s);
+  const $$=(s,r)=> Array.from((r||document).querySelectorAll(s));
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let cfg = JSON.parse(JSON.stringify(window.SITE_CONFIG || {}));
+
+  function ensure(){
+    cfg.site=cfg.site||{}; cfg.hero=cfg.hero||{slides:[],size:[1200,1697]}; cfg.performance=cfg.performance||{rows:[]};
+    cfg.detail=cfg.detail||{images:[],size:[1200,3938]}; cfg.weeks=cfg.weeks||[]; cfg.sessions=cfg.sessions||[];
+    cfg.castRoles=cfg.castRoles||[]; cfg.castTable=cfg.castTable||{}; cfg.ensemble=cfg.ensemble||{};
+    cfg.actorPhotos=cfg.actorPhotos||{}; cfg.castBoards=cfg.castBoards||[]; cfg.booking=cfg.booking||{};
+    cfg.cardCastRoles=cfg.cardCastRoles||[];
+    if(typeof cfg.actorPhotos.lead!=='object' || typeof cfg.actorPhotos.ensemble!=='object'){
+      const flat={}; Object.keys(cfg.actorPhotos).forEach(k=>{ if(typeof cfg.actorPhotos[k]==='string') flat[k]=cfg.actorPhotos[k]; });
+      cfg.actorPhotos={lead:Object.assign({},flat), ensemble:Object.assign({},flat)};
+    }
+    cfg.actorPhotos.lead=cfg.actorPhotos.lead||{}; cfg.actorPhotos.ensemble=cfg.actorPhotos.ensemble||{};
+  }
+  ensure();
+  const getPath=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+  const setPath=(o,p,v)=>{const ks=p.split('.');let a=o;ks.forEach((k,i)=>{if(i===ks.length-1)a[k]=v;else{a[k]=a[k]||{};a=a[k];}});};
+
+  function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1900);}
+  function debounce(fn,ms){let t;return ()=>{clearTimeout(t);t=setTimeout(fn,ms);};}
+
+  /* -------- 미리보기 -------- */
+  const pv=$('#pv');
+  const sendPv=()=>{ try{ pv.contentWindow.postMessage({type:'site-config-preview', config:cfg}, '*'); }catch(e){} };
+  const sendPvSoon=debounce(sendPv,350);
+  pv.addEventListener('load',()=>setTimeout(sendPv,300));
+  $('#reloadPv').onclick=()=>{ pv.src='index.html?'+Date.now(); };
+
+  /* -------- 단순 바인딩 (data-bind) -------- */
+  function syncSimpleInputs(){
+    $$('[data-bind]').forEach(el=>{
+      const p=el.dataset.bind; let v=getPath(cfg,p);
+      if(el.dataset.list){ if(Array.isArray(v)) v=v.join(', '); }
+      if(el.type==='checkbox'){ el.checked=!!v; }
+      else { el.value = v==null ? '' : (typeof v==='object'? JSON.stringify(v) : v); }
+    });
+    $$('[data-size]').forEach(el=>{
+      const [k,i]=el.dataset.size.split('.'); el.value=(cfg[k]&&cfg[k].size&&cfg[k].size[Number(i)])||'';
+    });
+    $$('[data-preview]').forEach(im=>{ const s=getPath(cfg,im.dataset.preview)||''; im.src=s; im.style.visibility=s?'visible':'hidden'; });
+  }
+  document.addEventListener('input',(e)=>{
+    const el=e.target;
+    if(el.dataset && el.dataset.bind){
+      let v=el.value;
+      if(el.type==='checkbox') v=el.checked;
+      else if(el.dataset.type==='num') v=Number(v)||0;
+      else if(el.dataset.list) v=v.split(',').map(s=>s.trim()).filter(Boolean);
+      setPath(cfg, el.dataset.bind, v);
+      sendPvSoon();
+    } else if(el.dataset && el.dataset.size){
+      const [k,i]=el.dataset.size.split('.'); cfg[k].size=cfg[k].size||[]; cfg[k].size[Number(i)]=Number(el.value)||0; sendPvSoon();
+    }
+  });
+  document.addEventListener('change',(e)=>{
+    const el=e.target;
+    if(el.dataset && el.dataset.upload){
+      const f=el.files&&el.files[0]; if(!f) return;
+      const fr=new FileReader(); fr.onload=()=>{ setPath(cfg, el.dataset.upload, fr.result); syncSimpleInputs(); sendPvSoon(); toast('이미지를 넣었어요 (content.js가 커질 수 있어요)'); }; fr.readAsDataURL(f);
+    }
+  });
+
+  /* -------- 공연 개요 행 -------- */
+  function renderRows(){
+    const box=$('#rowsBox');
+    box.innerHTML = `<div class="hint" style="margin-top:14px"><b>공연 정보 줄</b> (라벨 · 내용 · key)</div>` +
+      cfg.performance.rows.map((r,i)=>`<div class="imgrow2" style="grid-template-columns:120px minmax(0,1fr) 84px auto">
+        <input type="text" data-row="${i}" data-f="label" value="${esc(r.label)}" placeholder="라벨" />
+        <input type="text" data-row="${i}" data-f="value" value="${esc(r.value)}" placeholder="내용" />
+        <input type="text" data-row="${i}" data-f="key" value="${esc(r.key||'')}" placeholder="key" ${r.key?'readonly':''} />
+        <button class="btn mini" data-delrow="${i}">삭제</button></div>`).join('') +
+      `<button class="btn mini" id="addRow">+ 정보 줄 추가</button>`;
+  }
+  document.addEventListener('input',(e)=>{
+    const el=e.target;
+    if(el.dataset && el.dataset.row!==undefined && el.dataset.f){
+      const i=Number(el.dataset.row), f=el.dataset.f; cfg.performance.rows[i][f]=el.value; sendPvSoon();
+    }
+  });
+  document.addEventListener('click',(e)=>{
+    if(e.target.id==='addRow'){ cfg.performance.rows.push({key:'extra'+(cfg.performance.rows.length+1), label:'새 항목', value:''}); renderRows(); sendPvSoon(); }
+    if(e.target.dataset && e.target.dataset.delrow!==undefined){ cfg.performance.rows.splice(Number(e.target.dataset.delrow),1); renderRows(); sendPvSoon(); }
+  });
+
+  /* -------- 상단 이미지 슬라이드 -------- */
+  function renderHero(){
+    $('#heroSlides').innerHTML = `<div class="hint"><b>상단 이미지 슬라이드</b> (순서대로 옆으로 넘겨요)</div>` +
+      (cfg.hero.slides||[]).map((s,i)=>`<div class="imgrow">
+        <img class="swatch" src="${esc(s.src||'')}" data-preview="hero.slides.${i}.src" alt="" />
+        <input type="text" data-slide="${i}" data-f="src" value="${esc(s.src||'')}" placeholder="images/poster.jpg" />
+        <input type="text" class="alt" data-slide="${i}" data-f="alt" value="${esc(s.alt||'')}" placeholder="이미지 설명(대체텍스트)" />
+        <button class="btn mini" data-delslide="${i}">삭제</button>
+      </div>`).join('');
+  }
+  document.addEventListener('input',(e)=>{
+    const el=e.target;
+    if(el.dataset && el.dataset.slide!==undefined && el.dataset.f){
+      const i=Number(el.dataset.slide); cfg.hero.slides[i][el.dataset.f]=el.value;
+      if(el.dataset.f==='src'){ const im=document.querySelector(`[data-preview="hero.slides.${i}.src"]`); if(im) im.src=el.value; }
+      sendPvSoon();
+    }
+  });
+  document.addEventListener('click',(e)=>{
+    if(e.target.id==='addHero'){ cfg.hero.slides.push({src:'',alt:''}); renderHero(); syncSimpleInputs(); }
+    if(e.target.dataset && e.target.dataset.delslide!==undefined){ cfg.hero.slides.splice(Number(e.target.dataset.delslide),1); renderHero(); sendPvSoon(); }
+  });
+
+  /* -------- 공연 안내 이미지 -------- */
+  function renderDetail(){
+    $('#detailImages').innerHTML = (cfg.detail.images||[]).map((im,i)=>`<div class="imgrow">
+      <img class="swatch" src="${esc(im.src||'')}" data-preview="detail.images.${i}.src" alt="" />
+      <input type="text" data-detail="${i}" data-f="src" value="${esc(im.src||'')}" placeholder="images/info.jpg" />
+      <input type="text" class="alt" data-detail="${i}" data-f="alt" value="${esc(im.alt||'')}" placeholder="설명" />
+      <button class="btn mini" data-deldetail="${i}">삭제</button></div>`).join('');
+  }
+  document.addEventListener('input',(e)=>{
+    const el=e.target;
+    if(el.dataset && el.dataset.detail!==undefined && el.dataset.f){
+      const i=Number(el.dataset.detail); cfg.detail.images[i][el.dataset.f]=el.value;
+      if(el.dataset.f==='src'){ const im=document.querySelector(`[data-preview="detail.images.${i}.src"]`); if(im) im.src=el.value; }
+      sendPvSoon();
+    }
+  });
+  document.addEventListener('click',(e)=>{
+    if(e.target.id==='addDetail'){ cfg.detail.images.push({src:'',alt:''}); renderDetail(); sendPvSoon(); }
+    if(e.target.dataset && e.target.dataset.deldetail!==undefined){ cfg.detail.images.splice(Number(e.target.dataset.deldetail),1); renderDetail(); sendPvSoon(); }
+  });
+
+  /* -------- 캐스팅 보드 -------- */
+  function renderBoards(){
+    $('#castBoards').innerHTML = `<div class="hint">id · 주차 · 날짜(YYYY-MM-DD) · 이름 · 페이지 이미지 · 크게보기 이미지</div>` +
+      cfg.castBoards.map((b,i)=>`<div class="imgrow" style="grid-template-columns:70px 52px 108px minmax(0,1fr) auto">
+        <input type="text" data-board="${i}" data-f="id" value="${esc(b.id||'')}" placeholder="id" />
+        <input type="text" data-board="${i}" data-f="week" value="${esc(b.week||'')}" placeholder="w1" />
+        <input type="text" data-board="${i}" data-f="date" value="${esc(b.date||'')}" placeholder="2027-01-23" />
+        <input type="text" data-board="${i}" data-f="label" value="${esc(b.label||'')}" placeholder="1/23(토) 캐스팅 보드" />
+      </div>
+      <div class="imgrow" style="grid-template-columns:1fr 1fr;margin-top:-4px;margin-bottom:12px">
+        <input type="text" data-board="${i}" data-f="src" value="${esc(b.src||'')}" placeholder="이미지 경로 (images/cast/board-0123.jpg)" />
+        <input type="text" data-board="${i}" data-f="full" value="${esc(b.full||'')}" placeholder="크게보기 이미지 경로 (비우면 위와 동일)" />
+      </div>`).join('');
+  }
+  document.addEventListener('input',(e)=>{
+    const el=e.target;
+    if(el.dataset && el.dataset.board!==undefined && el.dataset.f){ cfg.castBoards[Number(el.dataset.board)][el.dataset.f]=el.value; sendPvSoon(); }
+  });
+
+  /* -------- 주차 -------- */
+  function renderWeeks(){
+    $('#weeksBox').innerHTML = `<div class="hint"><b>주차</b> (id · 라벨 · 표시 범위 · 회차 범위 · 날짜들)</div>` +
+      cfg.weeks.map((w,i)=>`<div class="imgrow" style="grid-template-columns:56px 76px 1fr 1fr 1.4fr;margin-bottom:12px">
+        <input type="text" data-week="${i}" data-f="id" value="${esc(w.id)}" />
+        <input type="text" data-week="${i}" data-f="label" value="${esc(w.label)}" />
+        <input type="text" data-week="${i}" data-f="range" value="${esc(w.range||'')}" />
+        <input type="text" data-week="${i}" data-f="sessionRange" value="${esc(w.sessionRange||'')}" />
+        <input type="text" data-week="${i}" data-f="dates" value="${esc((w.dates||[]).join(','))}" />
+      </div>`).join('');
+  }
+  document.addEventListener('input',(e)=>{
+    const el=e.target;
+    if(el.dataset && el.dataset.week!==undefined && el.dataset.f){
+      const w=cfg.weeks[Number(el.dataset.week)]; const f=el.dataset.f;
+      w[f] = f==='dates' ? el.value.split(',').map(s=>s.trim()).filter(Boolean) : el.value; sendPvSoon();
+    }
+  });
+
+  /* -------- 회차 표 -------- */
+  function renderSess(){
+    const parts=['오전','오후','저녁'];
+    $('#sessTbl').innerHTML = `<thead><tr><th>회차</th><th>주차</th><th>날짜</th><th>요일</th><th>구분</th><th>시간</th><th>마감</th><th>주요 캐스팅</th></tr></thead><tbody>` +
+      cfg.sessions.map((s,i)=>{
+        const mk=cfg.cardCastRoles.map(r=>{ const a=cfg.castTable[r]; return a&&a[s.no-1]?`${r} ${a[s.no-1]}`:''; }).filter(Boolean).join(' · ');
+        return `<tr>
+        <td><b>${s.no}회차</b></td>
+        <td><select data-sess="${i}" data-f="week">${cfg.weeks.map(w=>`<option value="${esc(w.id)}" ${s.week===w.id?'selected':''}>${esc(w.label)}</option>`).join('')}</select></td>
+        <td><input type="text" data-sess="${i}" data-f="date" value="${esc(s.date)}" style="width:104px" /></td>
+        <td><input type="text" data-sess="${i}" data-f="dow" value="${esc(s.dow||'')}" style="width:40px" /></td>
+        <td><select data-sess="${i}" data-f="part">${parts.map(p=>`<option ${s.part===p?'selected':''}>${p}</option>`).join('')}</select></td>
+        <td><input type="text" data-sess="${i}" data-f="time" value="${esc(s.time)}" style="width:66px" /></td>
+        <td style="text-align:center"><input type="checkbox" data-sess="${i}" data-f="closed" ${s.closed?'checked':''} /></td>
+        <td style="white-space:nowrap;color:#736a5e">${esc(mk||'—')}</td></tr>`;
+      }).join('') + `</tbody>`;
+  }
+  document.addEventListener('input',(e)=>{
+    const el=e.target;
+    if(el.dataset && el.dataset.sess!==undefined && el.dataset.f){
+      const s=cfg.sessions[Number(el.dataset.sess)], f=el.dataset.f;
+      s[f] = el.type==='checkbox' ? el.checked : el.value;
+      if(f==='closed'){ sendPvSoon(); }
+      if(f==='week'||f==='date'||f==='dow'||f==='part'||f==='time'){ sendPvSoon(); }
+    }
+  });
+
+  /* -------- 배역 목록 -------- */
+  function renderRoles(){
+    $('#roleTbl').innerHTML = `<thead><tr><th>id</th><th>배역명 (kr)</th><th>배정표 key</th><th>영문 (en)</th><th>구분 (tier)</th><th></th></tr></thead><tbody>` +
+      cfg.castRoles.map((r,i)=>`<tr>
+        <td><input type="text" data-role="${i}" data-f="id" value="${esc(r.id||'')}" style="width:78px" /></td>
+        <td><input type="text" data-role="${i}" data-f="kr" value="${esc(r.kr||'')}" /></td>
+        <td><input type="text" data-role="${i}" data-f="key" value="${esc(r.key||'')}" placeholder="${esc(r.kr||'')}" style="width:88px" /></td>
+        <td><input type="text" data-role="${i}" data-f="en" value="${esc(r.en||'')}" /></td>
+        <td><select data-role="${i}" data-f="tier"><option value="lead" ${r.tier==='lead'?'selected':''}>lead 주연</option><option value="rot" ${r.tier==='rot'?'selected':''}>rot 교대</option><option value="single" ${r.tier==='single'?'selected':''}>single 고정</option></select></td>
+        <td><button class="btn mini" data-delrole="${i}">삭제</button></td></tr>`).join('') + `</tbody>`;
+  }
+  document.addEventListener('input',(e)=>{
+    const el=e.target;
+    if(el.dataset && el.dataset.role!==undefined && el.dataset.f){
+      const r=cfg.castRoles[Number(el.dataset.role)]; r[el.dataset.f]=el.value;
+      if(el.dataset.f==='key' && el.value==='') delete r.key;
+      sendPvSoon();
+    }
+  });
+  document.addEventListener('click',(e)=>{
+    if(e.target.id==='addRole'){ cfg.castRoles.push({id:'role'+(cfg.castRoles.length+1), kr:'새 배역', en:'NEW ROLE', tier:'rot'}); renderRoles(); renderCast(); sendPvSoon(); }
+    if(e.target.dataset && e.target.dataset.delrole!==undefined){ cfg.castRoles.splice(Number(e.target.dataset.delrole),1); renderRoles(); sendPvSoon(); }
+  });
+
+  /* -------- 캐스팅표 / 앙상블표 -------- */
+  function renderCast(){
+    const head=`<thead><tr><th>배역 \\ 회차</th>${cfg.sessions.map(s=>`<th style="text-align:center">${s.no}</th>`).join('')}</tr></thead>`;
+    $('#castTbl').innerHTML = head + `<tbody>` + cfg.castRoles.map(r=>{
+      const key=r.key||r.kr; const arr=cfg.castTable[key]||[];
+      return `<tr><td>${esc(r.kr)}<div class="hint" style="font-weight:400">key: ${esc(key)}</div></td>` +
+        cfg.sessions.map((s,i)=>`<td><input type="text" data-cast="${esc(key)}" data-i="${i}" value="${esc(arr[i]||'')}" /></td>`).join('') + `</tr>`;
+    }).join('') + `</tbody>`;
+    $('#ensTbl').innerHTML = head + `<tbody>` + Object.keys(cfg.ensemble).map(k=>{
+      const arr=cfg.ensemble[k]||[];
+      return `<tr><td><input type="text" data-ensk="${esc(k)}" data-old="${esc(k)}" value="${esc(k)}" style="width:80px" /></td>` +
+        cfg.sessions.map((s,i)=>`<td><input type="text" data-ens="${esc(k)}" data-i="${i}" value="${esc(arr[i]||'')}" /></td>`).join('') + `</tr>`;
+    }).join('') + `</tbody>`;
+  }
+  document.addEventListener('change',(e)=>{
+    const el=e.target;
+    if(el.dataset && el.dataset.cast!==undefined){
+      const k=el.dataset.cast; cfg.castTable[k]=cfg.castTable[k]||[]; cfg.castTable[k][Number(el.dataset.i)]=el.value.trim();
+      renderSess(); sendPv();
+    } else if(el.dataset && el.dataset.ens!==undefined){
+      const k=el.dataset.ens; cfg.ensemble[k]=cfg.ensemble[k]||[]; cfg.ensemble[k][Number(el.dataset.i)]=el.value.trim(); sendPv();
+    } else if(el.dataset && el.dataset.ensk!==undefined){
+      const old=el.dataset.old, nv=el.value.trim(); if(!nv||nv===old) return;
+      const keys=Object.keys(cfg.ensemble); const nk={}; keys.forEach(k=>{ nk[k===old?nv:k]=cfg.ensemble[k]; }); cfg.ensemble=nk; renderCast(); sendPv();
+    }
+  });
+
+  /* -------- 배우 사진 (주연 lead / 앙상블 ensemble 구분) -------- */
+  function renderPhoto(){
+    const leadNames=[]; Object.values(cfg.castTable).forEach(a=>(a||[]).forEach(n=>{if(n&&!leadNames.includes(n))leadNames.push(n);}));
+    const ensNames=[]; Object.values(cfg.ensemble).forEach(a=>(a||[]).forEach(n=>{if(n&&!ensNames.includes(n))ensNames.push(n);}));
+    const row=(kind,n)=>{
+      const p=(cfg.actorPhotos[kind]&&cfg.actorPhotos[kind][n])||'';
+      const img = p ? `<img class="swatch" src="${esc(p)}" data-ph="${kind}:${esc(n)}" alt="" />` : `<img class="swatch" data-ph="${kind}:${esc(n)}" alt="" style="visibility:hidden" />`;
+      return `<tr><td style="white-space:nowrap;font-weight:700">${esc(n)}</td><td><input type="text" data-photo-kind="${kind}" data-photo="${esc(n)}" value="${esc(p)}" placeholder="images/actors/${kind}/photo.jpg" /></td><td>${img}</td></tr>`;
+    };
+    $('#photoTbl').innerHTML = `<thead><tr><th>배우</th><th>사진 경로</th><th>미리보기</th></tr></thead><tbody>`
+      + `<tr><td colspan="3" style="font-weight:800;color:#9B2226;padding-top:10px">주연·조연(본캐) 카드 사진 — actorPhotos.lead</td></tr>`
+      + leadNames.map(n=>row('lead',n)).join('')
+      + `<tr><td colspan="3" style="font-weight:800;color:#9B2226;padding-top:14px">앙상블 카드·상세 사진 — actorPhotos.ensemble</td></tr>`
+      + ensNames.map(n=>row('ensemble',n)).join('')
+      + `</tbody>`;
+  }
+  document.addEventListener('input',(e)=>{
+    const el=e.target;
+    if(el.dataset && el.dataset.photo!==undefined){
+      const kind=el.dataset.photoKind||'lead';
+      cfg.actorPhotos[kind]=cfg.actorPhotos[kind]||{}; cfg.actorPhotos[kind][el.dataset.photo]=el.value;
+      const im=Array.from(document.querySelectorAll('[data-ph]')).find(x=>x.dataset.ph===kind+':'+el.dataset.photo);
+      if(im) im.src=el.value; sendPvSoon();
+    }
+  });
+
+  /* -------- 불러오기 / 내보내기 -------- */
+  function parseContentJs(text){
+    const t=text.trim();
+    if(t.startsWith('{')) return JSON.parse(t);
+    const w={}; new Function('window', text)(w);
+    return w.SITE_CONFIG;
+  }
+  $('#loadFile').addEventListener('change',(e)=>{
+    const f=e.target.files&&e.target.files[0]; if(!f) return;
+    const fr=new FileReader(); fr.onload=()=>{
+      try{ const c=parseContentJs(String(fr.result)); if(!c||typeof c!=='object') throw new Error('형식이 올바르지 않아요'); cfg=JSON.parse(JSON.stringify(c)); ensure(); renderAll(); toast('불러왔어요: '+f.name); }
+      catch(err){ alert('content.js 를 읽지 못했어요.\n'+err.message); }
+    }; fr.readAsText(f);
+    e.target.value='';
+  });
+
+  const HEADER = `/* =====================================================================
+   🎟️ 공연 예매 페이지 — 콘텐츠 설정 파일 (content.js)
+   ---------------------------------------------------------------------
+   이 파일 하나만 고치면 페이지의 글씨·이미지·회차·캐스팅·예매 설정이 바뀝니다.
+   · 이미지: images/ 폴더에 사진을 넣고 아래 경로만 바꾸세요.
+   · 글씨: 큰따옴표(") 안의 내용만 바꾸면 됩니다.
+   · 코드 없이 편하게 고치려면 editor.html 을 브라우저에서 여세요.
+   · 문법이 하나라도 틀리면 페이지가 열리지 않습니다. 고친 뒤에는
+     반드시 editor.html 에서 내려받거나 브라우저에서 새로고침해 확인하세요.
+   ===================================================================== */
+`;
+  const COMMENTS={site:'① 사이트 제목·공유 문구',hero:'② 상단 포스터/단체사진 슬라이드',performance:'③ 공연 개요 (제목·기간·시간·연령·장소·안내 배너)',noticeHtml:'④ 공지사항 탭 내용 (HTML)',notesHtml:'⑤ 유의사항 탭 내용 (HTML)',detail:'⑥ 공연 안내 탭 이미지 목록',weeks:'⑦ 주차 구분 (1주차 1~6회 / 2주차 7~12회)',sessions:'⑧ 회차 12개 — no·week·date·dow·part·time·closed',cardCastRoles:'⑨ 회차 카드에 한 줄로 보여줄 주요 캐스팅 배역',castBoards:'⑩ 캐스팅 탭의 날짜별 캐스팅 보드 이미지',castRoles:'⑪ 상세 캐스팅 배역 순서 — tier: lead / rot / single (key 는 castTable 행 이름)',castTable:'⑫ 배역별 회차 캐스팅표 — 배열의 12칸이 1~12회차 순서',ensemble:'⑬ 앙상블 배정표 — 배열의 12칸이 1~12회차 순서',actorPhotos:'⑭ 배우 사진 — lead(주연·조연 카드) / ensemble(앙상블 카드·상세) 각각 배우 이름: 이미지 경로',booking:'⑮ 예매 설정 — scriptUrl 에 Apps Script 웹앱 URL을 붙여넣으면 실제 접수'};
+  function buildContentJs(c){
+    const keys=Object.keys(c); let out=HEADER+'window.SITE_CONFIG = {\n';
+    keys.forEach((k,i)=>{
+      if(COMMENTS[k]) out+='  /* ── '+COMMENTS[k]+' ── */\n';
+      const v=JSON.stringify(c[k],null,2).split('\n').map(l=>'  '+l).join('\n');
+      out+='  "'+k+'": '+v+(i<keys.length-1?',':'')+'\n';
+    });
+    out+='};\n\n/* content.js 끝 */\n';
+    return out;
+  }
+  $('#downloadBtn').onclick=()=>{
+    const blob=new Blob([buildContentJs(cfg)],{type:'text/javascript;charset=utf-8'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='content.js'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    toast('content.js 를 내려받았어요 — 기존 파일과 바꿔치기하세요');
+  };
+
+  function sheetTsv(){
+    const rows=[]; const rowsCfg=cfg.performance.rows||[];
+    const rv=k=>{const r=rowsCfg.find(x=>x.key===k);return r?r.value:'';};
+    rows.push(['공연명','performance.title',cfg.performance.title||'','H1 제목']);
+    rows.push(['상단 작은 문구','performance.eyebrow',cfg.performance.eyebrow||'','제목 위 영문/한글 문구']);
+    rows.push(['부제','performance.byline',cfg.performance.byline||'','제목 아래 한 줄']);
+    rows.push(['공연 기간','performance.period',rv('period'),'공연 정보 표의 기간']);
+    rows.push(['공연 시간','performance.hours',rv('hours'),'공연 정보 표의 시간']);
+    rows.push(['관람 연령','performance.age',rv('age'),'공연 정보 표의 연령']);
+    rows.push(['공연 장소','performance.venue',rv('venue'),'공연 정보 표의 장소']);
+    rows.push(['안내 배너','performance.notice',cfg.performance.notice||'','노란 안내 배너 (HTML 가능)']);
+    rows.push(['포스터 이미지','hero.poster',(cfg.hero.slides[0]||{}).src||'','첫 번째 상단 이미지 경로/URL']);
+    rows.push(['단체 사진','hero.group',(cfg.hero.slides[1]||{}).src||'','두 번째 상단 이미지 경로/URL']);
+    rows.push(['공유 이미지','hero.shareImage',cfg.hero.shareImage||'','링크 공유 썸네일']);
+    rows.push(['공연 안내 이미지','detail.image1',(cfg.detail.images[0]||{}).src||'','공연 안내 탭 첫 이미지']);
+    rows.push(['공유 제목','site.shareTitle',cfg.site.shareTitle||'','공유 카드 제목']);
+    rows.push(['공유 설명','site.shareDescription',cfg.site.shareDescription||'','공유 카드 설명']);
+    rows.push(['예매 받기','booking.enabled',cfg.booking.enabled?'true':'false','true=예매하기 / false=예매 마감']);
+    rows.push(['예매 버튼 문구','booking.openLabel',cfg.booking.openLabel||'','하단 빨간 버튼']);
+    rows.push(['마감 버튼 문구','booking.closedLabel',cfg.booking.closedLabel||'','마감 상태 버튼']);
+    rows.push(['내역 버튼 문구','booking.manageLabel',cfg.booking.manageLabel||'','하단 왼쪽 버튼']);
+    return rows.map(r=>r.map(x=>String(x==null?'':x).replace(/[\t\r\n]+/g,' ')).join('\t')).join('\n');
+  }
+  $('#copySheetTsv').onclick=async()=>{
+    const tsv=sheetTsv();
+    try{ await navigator.clipboard.writeText(tsv); toast('복사됨 — 시트 문구_이미지설정 탭 A2 칸에 붙여넣으세요'); }
+    catch(_){ window.prompt('아래 내용을 복사해 시트 A2 칸에 붙여넣으세요', tsv); }
+  };
+
+  /* -------- 전체 그리기 -------- */
+  function renderAll(){
+    syncSimpleInputs(); renderRows(); renderHero(); renderDetail(); renderBoards(); renderWeeks(); renderSess(); renderRoles(); renderCast(); renderPhoto();
+    $('#fileState').textContent = 'content.js 로드됨 · ' + cfg.sessions.length + '회차 · 배우 ' + Object.keys(cfg.actorPhotos.lead||{}).length + '명';
+    sendPvSoon();
+  }
+  renderAll();
+})();
+</script>
+</body>
+</html>

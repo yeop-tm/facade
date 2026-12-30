@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 3500" width="1200" height="3500">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050506"/><stop offset=".5" stop-color="#0b0b0d"/><stop offset="1" stop-color="#050506"/></linearGradient></defs>
+<rect width="1200" height="3500" fill="url(#g)"/>
+<text x="600" y="150" text-anchor="middle" fill="#b08d3c" font-family="Georgia, serif" font-size="28" letter-spacing="10">2027 INVITATION</text>
+<text x="600" y="300" text-anchor="middle" fill="#eeeae2" font-family="Georgia, serif" font-weight="700" font-size="124" letter-spacing="12">FACADE</text>
+<line x1="120" y1="370" x2="1080" y2="370" stroke="#2a2a30" stroke-width="2"/>
+<text x="600" y="480" text-anchor="middle" fill="#f0575c" font-family="Georgia, serif" font-size="26" letter-spacing="9">FROM THE COMPANY</text>
+<text x="600" y="554" text-anchor="middle" fill="#eeeae5" font-family="'Malgun Gothic', sans-serif" font-weight="700" font-size="58">공연 소개</text>
+<text x="600" y="654" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34">19세기 런던, 빅토리아 시대의 안개 속에서</text>
+<text x="600" y="710" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34">한 남자의 이중된 영혼이 깨어난다.</text>
+<text x="600" y="766" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34"></text>
+<text x="600" y="822" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34">선의 가면 뒤에 숨은 욕망과</text>
+<text x="600" y="878" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34">악의 얼굴에 남은 마지막 인간의 온기.</text>
+<text x="600" y="934" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34"></text>
+<text x="600" y="990" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34">뮤지컬 〈FACADE〉가</text>
+<text x="600" y="1046" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34">2027년 1월, 12회차의 무대로 찾아옵니다.</text>
+<text x="600" y="1102" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34"></text>
+<text x="600" y="1158" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34">이 페이지의 안내 문구는 자리 표시용이며</text>
+<text x="600" y="1214" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34">images/info.svg 파일을 실제 공연 안내 이미지로</text>
+<text x="600" y="1270" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34">교체하면 그대로 바뀝니다.</text>
+<line x1="560" y1="1356" x2="640" y2="1356" stroke="#e0242c" stroke-width="3"/>
+<text x="600" y="1486" text-anchor="middle" fill="#f0575c" font-family="Georgia, serif" font-size="26" letter-spacing="9">RUNNING TIME</text>
+<text x="600" y="1560" text-anchor="middle" fill="#eeeae5" font-family="'Malgun Gothic', sans-serif" font-weight="700" font-size="58">러닝타임</text>
+<text x="600" y="1660" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34">관람 시간 약 150분</text>
+<text x="600" y="1716" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34">(인터미션 10분 포함)</text>
+<line x1="560" y1="1802" x2="640" y2="1802" stroke="#e0242c" stroke-width="3"/>
+<text x="600" y="1932" text-anchor="middle" fill="#f0575c" font-family="Georgia, serif" font-size="26" letter-spacing="9">NOTICE</text>
+<text x="600" y="2006" text-anchor="middle" fill="#eeeae5" font-family="'Malgun Gothic', sans-serif" font-weight="700" font-size="58">관람 전 안내</text>
+<text x="600" y="2106" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34">공연 중 사진·영상 촬영과 녹음은 금지됩니다.</text>
+<text x="600" y="2162" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34">공연 시작 후에는 입장이 제한될 수 있습니다.</text>
+<text x="600" y="2218" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34"></text>
+<text x="600" y="2274" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34">조명·음향 효과가 포함되어 있으니</text>
+<text x="600" y="2330" text-anchor="middle" fill="#c9c4bd" font-family="'Malgun Gothic', sans-serif" font-size="34">관람에 참고해 주시기 바랍니다.</text>
+<line x1="560" y1="2416" x2="640" y2="2416" stroke="#e0242c" stroke-width="3"/>
+<text x="600" y="2546" text-anchor="middle" fill="#f0575c" font-family="Georgia, serif" font-size="26" letter-spacing="9">CREATIVE</text>
+<text x="600" y="2620" text-anchor="middle" fill="#eeeae5" font-family="'Malgun Gothic', sans-serif" font-weight="700" font-size="58">제작진</text>
+<text x="360" y="2730" text-anchor="middle" fill="#8a857e" font-family="'Malgun Gothic', sans-serif" font-size="26">연출</text>
+<text x="360" y="2782" text-anchor="middle" fill="#eeeae5" font-family="'Malgun Gothic', sans-serif" font-weight="700" font-size="40">—</text>
+<text x="840" y="2730" text-anchor="middle" fill="#8a857e" font-family="'Malgun Gothic', sans-serif" font-size="26">음악감독</text>
+<text x="840" y="2782" text-anchor="middle" fill="#eeeae5" font-family="'Malgun Gothic', sans-serif" font-weight="700" font-size="40">—</text>
+<text x="360" y="2880" text-anchor="middle" fill="#8a857e" font-family="'Malgun Gothic', sans-serif" font-size="26">무대감독</text>
+<text x="360" y="2932" text-anchor="middle" fill="#eeeae5" font-family="'Malgun Gothic', sans-serif" font-weight="700" font-size="40">—</text>
+<text x="840" y="2880" text-anchor="middle" fill="#8a857e" font-family="'Malgun Gothic', sans-serif" font-size="26">조명감독</text>
+<text x="840" y="2932" text-anchor="middle" fill="#eeeae5" font-family="'Malgun Gothic', sans-serif" font-weight="700" font-size="40">—</text>
+<text x="360" y="3030" text-anchor="middle" fill="#8a857e" font-family="'Malgun Gothic', sans-serif" font-size="26">음향감독</text>
+<text x="360" y="3082" text-anchor="middle" fill="#eeeae5" font-family="'Malgun Gothic', sans-serif" font-weight="700" font-size="40">—</text>
+<text x="840" y="3030" text-anchor="middle" fill="#8a857e" font-family="'Malgun Gothic', sans-serif" font-size="26">안무</text>
+<text x="840" y="3082" text-anchor="middle" fill="#eeeae5" font-family="'Malgun Gothic', sans-serif" font-weight="700" font-size="40">—</text>
+<text x="360" y="3180" text-anchor="middle" fill="#8a857e" font-family="'Malgun Gothic', sans-serif" font-size="26">디자인</text>
+<text x="360" y="3232" text-anchor="middle" fill="#eeeae5" font-family="'Malgun Gothic', sans-serif" font-weight="700" font-size="40">—</text>
+<text x="840" y="3180" text-anchor="middle" fill="#8a857e" font-family="'Malgun Gothic', sans-serif" font-size="26">기획</text>
+<text x="840" y="3232" text-anchor="middle" fill="#eeeae5" font-family="'Malgun Gothic', sans-serif" font-weight="700" font-size="40">—</text>
+<text x="600" y="3380" text-anchor="middle" fill="#5c554a" font-family="'Malgun Gothic', sans-serif" font-size="26">공연 안내 자리 이미지 — images/info.svg (실제 안내 이미지로 교체하세요)</text>
+</svg>

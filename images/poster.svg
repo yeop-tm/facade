@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1697" width="1200" height="1697">
+  <defs>
+    <radialGradient id="cold" cx="32%" cy="34%" r="52%">
+      <stop offset="0" stop-color="#c9d9e8" stop-opacity=".85"/>
+      <stop offset=".55" stop-color="#6f8ba3" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#0b0908" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="hot" cx="68%" cy="40%" r="52%">
+      <stop offset="0" stop-color="#e0242c" stop-opacity=".9"/>
+      <stop offset=".55" stop-color="#8f1418" stop-opacity=".4"/>
+      <stop offset="1" stop-color="#0b0908" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b0908" stop-opacity="0"/>
+      <stop offset=".75" stop-color="#0b0908" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#0b0908"/>
+    </linearGradient>
+    <filter id="smoke"><feTurbulence type="fractalNoise" baseFrequency=".012 .018" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="120"/><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="42"/></filter>
+    <clipPath id="left"><rect x="0" y="0" width="600" height="1100"/></clipPath>
+    <clipPath id="right"><rect x="600" y="0" width="600" height="1100"/></clipPath>
+  </defs>
+  <rect width="1200" height="1697" fill="#0b0908"/>
+  <g clip-path="url(#left)"><ellipse cx="330" cy="480" rx="470" ry="560" fill="url(#cold)" filter="url(#soft)"/></g>
+  <g clip-path="url(#right)"><ellipse cx="880" cy="500" rx="470" ry="560" fill="url(#hot)" filter="url(#soft)"/></g>
+  <g filter="url(#smoke)" opacity=".8">
+    <ellipse cx="340" cy="430" rx="230" ry="330" fill="#9fb6cb" opacity=".55"/>
+    <ellipse cx="850" cy="450" rx="220" ry="330" fill="#c11c22" opacity=".55"/>
+  </g>
+  <!-- 두 얼굴 실루엣(자리 표시용) -->
+  <g fill="#080706">
+    <path d="M420 1080 C420 840 450 760 540 700 C560 640 556 560 590 508 C610 476 648 470 664 500 C690 548 680 640 700 700 C760 760 790 860 800 1080 Z" opacity=".92"/>
+    <path d="M760 1080 C760 840 730 760 660 700 C640 640 644 560 610 508 C590 476 552 470 536 500 C510 548 520 640 500 700 C440 760 410 860 400 1080 Z" opacity=".92"/>
+  </g>
+  <line x1="600" y1="0" x2="600" y2="1100" stroke="#ffffff" stroke-opacity=".28" stroke-width="2"/>
+  <rect x="0" y="880" width="1200" height="817" fill="url(#fade)"/>
+  <text x="600" y="1010" text-anchor="middle" fill="#b08d3c" font-family="Georgia, 'Times New Roman', serif" font-size="30" letter-spacing="10">2027 INVITATION · 총 12회차</text>
+  <text x="600" y="1160" text-anchor="middle" fill="#eeeae2" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="128" letter-spacing="12">FACADE</text>
+  <text x="600" y="1245" text-anchor="middle" fill="#cfc8bb" font-family="'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="34" letter-spacing="4">2027. 1. 23(토) ~ 1. 31(일) · 서대문문화체육회관 대극장</text>
+  <line x1="430" y1="1300" x2="770" y2="1300" stroke="#b08d3c" stroke-opacity=".6" stroke-width="1.5"/>
+  <text x="600" y="1365" text-anchor="middle" fill="#9a8f7c" font-family="'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="27" letter-spacing="3">초청 관객 전용 예매 페이지</text>
+  <text x="600" y="1590" text-anchor="middle" fill="#5c554a" font-family="'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="24">포스터 자리 이미지 — images/poster.svg (실제 포스터로 교체하세요)</text>
+</svg>
