@@ -9,6 +9,17 @@
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  /* 공연 정보 문구(시트·content.js)용 안전한 리치 텍스트.
+     전부 이스케이프한 뒤 아래 표기만 실제 서식으로 되살린다 — 나머지 HTML(<script>, <img onclick> 등)은 글자 그대로 표시됨.
+       · 굵게: <b>…</b> / <strong>…</strong> / **…**
+       · 줄바꿈: <br> · <br/> · <br /> · 셀 안 Alt+Enter(실제 줄바꿈) · \\n 두 글자 */
+  const RICH_TAG_RE = /&lt;(\/?)\s*(b|strong)\s*&gt;|&lt;(br)\s*\/?\s*&gt;/gi;
+  function richText(s) {
+    let t = esc(s).replace(/\r\n?/g, "\n").replace(/\\n/g, "\n");
+    t = t.replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>");
+    t = t.replace(RICH_TAG_RE, (m, slash, tag, br) => (br ? "<br>" : "<" + slash + tag.toLowerCase() + ">"));
+    return t.replace(/\n/g, "<br>");
+  }
 
   window.SITE_CONFIG = window.SITE_CONFIG || {};
   const SOURCE_CFG = window.SITE_CONFIG;
@@ -234,8 +245,8 @@
       const abs = new URL(CFG.hero.shareImage, location.href).href;
       const ogI = document.querySelector('meta[property="og:image"]'); if (ogI) ogI.setAttribute("content", abs);
     }
-    $("#head").innerHTML = `<p class="eyebrow">${esc(p.eyebrow || "")}</p><h1>${esc(p.title || "")}</h1><p class="by">${esc(p.byline || "")}</p>`;
-    $("#info").innerHTML = (p.rows || []).map((r) => `<div class="irow"><span class="k">${esc(r.label || "")}</span><span class="v">${esc(r.value || "")}</span></div>`).join("");
+    $("#head").innerHTML = `<p class="eyebrow">${richText(p.eyebrow || "")}</p><h1>${richText(p.title || "")}</h1><p class="by">${richText(p.byline || "")}</p>`;
+    $("#info").innerHTML = (p.rows || []).map((r) => `<div class="irow"><span class="k">${esc(r.label || "")}</span><span class="v">${richText(r.value || "")}</span></div>`).join("");
     $("#notice").innerHTML = p.notice || "";
     $("#notice").style.display = p.notice ? "" : "none";
   }
@@ -289,9 +300,9 @@
     const rowVal = (k) => { const r = rows.find((x) => x.key === k); return r ? r.value : ""; };
     const runtime = String(d.runtime || "약 150분 (인터미션 10분 포함)");
     const age = rowVal("age") || "15세 이상 관람가";
-    const synopsis = String(d.synopsis || "").replace(/\r\n?/g, "\n").trim();
+    const synopsis = String(d.synopsis || "").replace(/\r\n?/g, "\n").replace(/\\n/g, "\n").trim();
     const synHtml = synopsis
-      ? synopsis.split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("")
+      ? synopsis.split(/\n{2,}/).map((p) => `<p>${richText(p)}</p>`).join("")
       : `<p class="ab-empty">시놉시스 준비 중입니다.</p>`;
     const noticeHtml = `<ul class="ab-list">${DETAIL_NOTICE.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
     const imgs = (d.images || []).filter((x) => x && x.src);
@@ -300,8 +311,8 @@
       : "";
     return `<div class="ab">
       <div class="ab-facts">
-        <div class="ab-fact"><span class="ab-k">RUNNING TIME</span><span class="ab-v">${esc(runtime)}</span><span class="ab-lbl">러닝타임</span></div>
-        <div class="ab-fact"><span class="ab-k">AGE LIMIT</span><span class="ab-v">${esc(age)}</span><span class="ab-lbl">관람 연령</span></div>
+        <div class="ab-fact"><span class="ab-k">RUNNING TIME</span><span class="ab-v">${richText(runtime)}</span><span class="ab-lbl">러닝타임</span></div>
+        <div class="ab-fact"><span class="ab-k">AGE LIMIT</span><span class="ab-v">${richText(age)}</span><span class="ab-lbl">관람 연령</span></div>
       </div>
       <section class="ab-card ab-dark">
         <p class="ab-eyebrow">SYNOPSIS</p>

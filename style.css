@@ -53,7 +53,8 @@ img{max-width:100%;display:block}
 .irow{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);font-size:.93rem}
 .irow:first-child{border-top:1px solid var(--line)}
 .irow .k{color:var(--muted);min-width:52px;font-weight:500;white-space:nowrap}
-.irow .v{color:var(--ink-soft);flex:1}
+.irow .v{color:var(--ink-soft);flex:1;min-width:0}
+.irow .v b,.irow .v strong{color:var(--ink);font-weight:700}
 
 /* ---- 안내 배너 ---- */
 .notice{margin:8px 20px 20px;background:var(--gold-bg);border:1px solid var(--gold-line);color:var(--gold-ink);border-radius:10px;padding:12px 14px;font-size:.84rem;line-height:1.5;font-weight:500}
