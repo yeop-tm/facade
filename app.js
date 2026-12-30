@@ -44,6 +44,7 @@
   const weekById = (id) => CFG.weeks.find((w) => w.id === id);
   const weekLabel = (id) => { const w = weekById(id); return w ? w.label : ""; };
   const sessByNo = (no) => CFG.sessions.find((s) => Number(s.no) === Number(no));
+  function sessionsOfDate(date) { return CFG.sessions.filter((s) => s.date === date); }
   const mdOf = (date) => { const p = String(date || "").split("-"); return p.length === 3 ? `${Number(p[1])}/${Number(p[2])}` : String(date || ""); };
   const dateLabel = (s) => `${mdOf(s.date)}(${s.dow || ""})`;
   const chipLabel = (s) => `${dateLabel(s)} ${s.part} (${s.no}회)`;
