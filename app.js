@@ -303,55 +303,69 @@
     buildFullcast();
   }
 
-  /* ---------------- 캐스팅 보드 : 6회차씩 2표 — 가로=회차, 세로=배역 (가로 스크롤 없음) ---------------- */
-  // 세로(행) 배역 순서 — 셀 배우 이름은 content.js 의 castTable 에서 회차별로 그대로 읽어옵니다.
-  const CAST_MATRIX_ROLES = ["지킬", "엠마", "루시", "어터슨", "댄버스", "스트라이드", "주교", "글로솝", "아치발드", "비콘스필드", "새비지"];
-  const CAST_MATRIX_LEAD = ["지킬", "엠마", "루시"];
-  const cbDayClass = (dow) => (dow === "토" ? "sat" : dow === "일" ? "sun" : "day");
+  /* ---------------- 캐스팅 보드 : 프로 CASTING SCHEDULE 2표 — 세로=일정(날짜·요일·시간), 가로=배역 ---------------- */
+  // 표 1(주연 5배역) / 표 2(조연·단역 6배역, 앙상블 제외) — 값은 content.js castTable 에서 회차 번호(1~12) 순서로 읽습니다.
+  const CAST_SCHED_MAIN = ["지킬", "엠마", "루시", "댄버스", "어터슨"];
+  const CAST_SCHED_SUB = ["스트라이드", "주교", "글로솝", "아치발드", "비콘스필드", "새비지"];
+  /* 긴 배역명은 좁은 폭에서만 이름 중간이 아니라 보기 좋은 자리에서 두 줄로 나뉘게 */
+  const CAST_HDR_WBR = { "스트라이드": "스트라<wbr>이드", "비콘스필드": "비콘스<wbr>필드", "아치발드": "아치<wbr>발드" };
+  const cbDowClass = (dow) => (dow === "토" ? "sat" : dow === "일" ? "sun" : "day");
 
-  function castWeekTableHtml(week, list) {
+  function castSchedTableHtml(roles, kind, label) {
+    const list = CFG.sessions;
     if (!list.length) return "";
-    // 날짜(토/일)별 묶음 — 그룹 헤더(colspan)와 토/일 경계 구분선 계산
-    const days = [];
+    // 날짜별 3회차 묶음 — 날짜·요일 셀은 rowspan=3 으로 세로 병합
+    const groups = [];
     list.forEach((s) => {
-      const last = days[days.length - 1];
+      const last = groups[groups.length - 1];
       if (last && last.date === s.date) last.items.push(s);
-      else days.push({ date: s.date, items: [s] });
+      else groups.push({ date: s.date, dow: s.dow || "", week: s.week, items: [s] });
     });
-    const firstS = list[0], lastS = list[list.length - 1];
-    const range = `${dateLabel(firstS)}~${dateLabel(lastS)}`;
-    const sRange = week.sessionRange || `${firstS.no}~${lastS.no}회`;
-    const wkLabel = week.label || "";
-    const isSep = (i) => i > 0 && list[i].date !== list[i - 1].date;
-
-    const dayHead = days.map((d, i) => `<th scope="colgroup" colspan="${d.items.length}" class="cb-day ${cbDayClass(d.items[0].dow)}${i > 0 ? " cb-sep" : ""}">${esc(dateLabel(d.items[0]))}</th>`).join("");
-    const sessHead = list.map((s, i) => `<th scope="col" class="cb-sess${isSep(i) ? " cb-sep" : ""}${s.closed ? " cb-closed" : ""}" aria-label="${esc(s.no)}회 ${esc(s.part || "")} ${esc(s.time || "")}"><span class="cb-sno"><i>${esc(s.no)}</i>회</span><span class="cb-stime">${esc(s.time || "")}</span></th>`).join("");
-    const body = CAST_MATRIX_ROLES.map((r, ri) => {
-      const cells = list.map((s, i) => {
-        const name = castOf(r, Number(s.no));
-        const cls = [isSep(i) ? "cb-sep" : "", s.closed ? "cb-closed" : ""].filter(Boolean).join(" ");
-        return `<td${cls ? ` class="${cls}"` : ""}>${name ? esc(name) : `<span class="cb-none">—</span>`}</td>`;
-      }).join("");
-      const rowCls = ["cb-row", CAST_MATRIX_LEAD.indexOf(r) >= 0 ? "is-lead" : "", ri === CAST_MATRIX_LEAD.length - 1 ? "lead-end" : ""].filter(Boolean).join(" ");
-      return `<tr class="${rowCls}"><th scope="row" class="cb-role">${esc(r)}</th>${cells}</tr>`;
-    }).join("");
-    return `<section class="cb-week" aria-label="${esc(wkLabel)} 캐스팅 보드">
-      <div class="cb-frame">
-        <header class="cb-cap"><span class="cb-cap-t"><b>${esc(wkLabel)}</b><span class="cb-cap-date">${esc(range)}</span></span><span class="cb-cap-rng">${esc(sRange)}</span></header>
-        <table class="cb-table">
-          <caption class="hp">${esc(wkLabel)} 캐스팅 보드 — 가로 회차, 세로 배역</caption>
-          <colgroup><col class="cb-col-role" />${list.map(() => "<col />").join("")}</colgroup>
-          <thead><tr><th scope="col" class="cb-roleh" rowspan="2">배역</th>${dayHead}</tr><tr>${sessHead}</tr></thead>
-          <tbody>${body}</tbody>
-        </table>
-      </div>
-    </section>`;
+    const head = roles.map((r) => `<th scope="col" class="cb-hrole">${CAST_HDR_WBR[r] || esc(r)}</th>`).join("");
+    const cols = `<colgroup><col class="cb-col-date" /><col class="cb-col-dow" /><col class="cb-col-time" />${roles.map(() => "<col />").join("")}</colgroup>`;
+    let rows = "";
+    groups.forEach((g, gi) => {
+      const n = g.items.length, dowCls = cbDowClass(g.dow), lastGroup = gi === groups.length - 1;
+      const weekBreak = gi > 0 && g.week !== groups[gi - 1].week;
+      g.items.forEach((s, si) => {
+        const rc = [
+          "cb-srow", si === 0 ? "cb-dayfirst" : "cb-daynext", si === n - 1 ? "cb-daylast" : "",
+          lastGroup ? "cb-lastgrp" : "", weekBreak && si === 0 ? "cb-weekbreak" : "", s.closed ? "cb-closed" : ""
+        ].filter(Boolean).join(" ");
+        let tds = "";
+        if (si === 0) {
+          tds += `<td rowspan="${n}" class="cb-date ${dowCls}">${esc(mdOf(g.date))}</td>`;
+          tds += `<td rowspan="${n}" class="cb-dow ${dowCls}">${esc(g.dow)}</td>`;
+        }
+        tds += `<td class="cb-time">${esc(s.time || "")}</td>`;
+        tds += roles.map((r) => {
+          const name = castOf(r, Number(s.no));
+          return `<td class="cb-name">${name ? esc(name) : `<span class="cb-none">—</span>`}</td>`;
+        }).join("");
+        rows += `<tr class="${rc}">${tds}</tr>`;
+      });
+    });
+    return `<table class="cb-table cb-${kind}">
+          <caption class="hp">${esc(label)} — 세로 일정(날짜·요일·시간), 가로 배역</caption>
+          ${cols}
+          <thead><tr><th scope="col" colspan="3" class="cb-hsch">일정</th>${head}</tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
   }
 
   function castMatrixHtml() {
-    const weeks = CFG.weeks.length ? CFG.weeks : [{ id: "", label: "" }];
-    const parts = weeks.map((w) => castWeekTableHtml(w, CFG.sessions.filter((s) => !w.id || s.week === w.id))).join("");
-    return `<div class="cb" id="castMatrix">${parts}</div>`;
+    const block = (kind, kicker, title, roles) => `<section class="cb-block cb-block-${kind}" aria-label="${esc(title)} 캐스팅 스케줄">
+      <header class="cb-cap">
+        <span class="cb-cap-l"><span class="cb-cap-k">${esc(kicker)}</span><span class="cb-cap-t">${esc(title)}</span></span>
+        <span class="cb-cap-rng">${roles.length}배역 · ${CFG.sessions.length}회차</span>
+      </header>
+      <div class="cb-frame">${castSchedTableHtml(roles, kind, title)}</div>
+    </section>`;
+    return `<div class="cb" id="castMatrix">
+      <div class="cb-hero" aria-hidden="true"><span class="cb-hero-t">CASTING SCHEDULE</span></div>
+      ${block("main", "MAIN CAST", "주연 · 주요 배역", CAST_SCHED_MAIN)}
+      ${block("sub", "SUPPORTING CAST", "조연 · 단역", CAST_SCHED_SUB)}
+    </div>`;
   }
 
   function renderCastPane() {

@@ -405,76 +405,96 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 #sec-cast .sec-head{display:flex;align-items:baseline;gap:10px;color:var(--cb-ink);margin-bottom:18px}
 #sec-cast .sec-head::after{content:"CASTING BOARD";font-family:"Cinzel","Times New Roman",serif;font-size:.64rem;letter-spacing:.3em;color:var(--cb-gold);font-weight:700;white-space:nowrap}
 
-/* 6회차씩 2표 캐스팅 보드 — 가로=회차, 세로=배역 (가로 스크롤 없음) */
-#sec-cast .cb{display:flex;flex-direction:column;gap:14px;min-width:0}
-#sec-cast .cb-week{min-width:0}
-#sec-cast .cb-frame{position:relative;overflow:hidden;border:1px solid var(--cb-line);border-radius:14px;background:var(--cb-card);box-shadow:0 16px 34px rgba(0,0,0,.45)}
+/* ===== 프로 CASTING SCHEDULE 2표 — 세로=일정(날짜·요일·시간), 가로=배역 (가로 스크롤 없음) ===== */
+#sec-cast .cb{--cb-grid:rgba(255,255,255,.075);--cb-grid-soft:rgba(255,255,255,.055);--cb-rowline:rgba(224,190,108,.34);--cb-weekline:rgba(224,190,108,.62);
+  display:flex;flex-direction:column;gap:20px;min-width:0}
 
-/* 표 상단 주차 캡션 */
-#sec-cast .cb-cap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 12px 10px 13px;background:linear-gradient(90deg,rgba(176,141,60,.16) 0%,rgba(176,141,60,0) 62%),#15151a;border-bottom:1px solid rgba(176,141,60,.3)}
-#sec-cast .cb-cap-t{display:flex;align-items:baseline;gap:8px;min-width:0;white-space:nowrap}
-#sec-cast .cb-cap-t b{position:relative;font-size:.88rem;font-weight:800;color:var(--cb-gold-hi);letter-spacing:.02em;padding-left:10px;line-height:1.2}
-#sec-cast .cb-cap-t b::before{content:"";position:absolute;left:0;top:50%;width:3px;height:12px;margin-top:-6px;border-radius:2px;background:linear-gradient(180deg,var(--cb-gold),var(--cb-red-hi))}
-#sec-cast .cb-cap-date{font-size:.76rem;font-weight:600;color:var(--cb-sub);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-#sec-cast .cb-cap-rng{flex:none;font-size:.68rem;font-weight:700;color:var(--cb-gold);letter-spacing:.02em;padding:3px 8px 2px;border-radius:999px;border:1px solid rgba(176,141,60,.35);background:rgba(176,141,60,.08);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* 상단 중앙 타이틀 — CASTING SCHEDULE */
+#sec-cast .cb-hero{display:flex;align-items:center;justify-content:center;gap:11px;margin:0 0 2px;min-width:0}
+#sec-cast .cb-hero::before,#sec-cast .cb-hero::after{content:"";flex:1 1 10px;max-width:78px;height:1px;background:linear-gradient(90deg,rgba(224,190,108,0),rgba(224,190,108,.72))}
+#sec-cast .cb-hero::after{background:linear-gradient(90deg,rgba(224,190,108,.72),rgba(224,190,108,0))}
+#sec-cast .cb-hero-t{flex:none;font-family:"Cinzel","Times New Roman",serif;font-weight:700;font-size:1rem;letter-spacing:.2em;line-height:1.2;white-space:nowrap;
+  background:linear-gradient(180deg,#FBF0D2 0%,#E7C77E 50%,#C39A46 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 
-/* 표 — 배역 열 고정폭 + 6회차 균등 분배 */
+#sec-cast .cb-block{min-width:0}
+#sec-cast .cb-cap{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 3px 9px;min-width:0}
+#sec-cast .cb-cap-l{display:flex;align-items:baseline;gap:9px;min-width:0;white-space:nowrap}
+#sec-cast .cb-cap-k{font-family:"Cinzel","Times New Roman",serif;font-size:.66rem;font-weight:700;letter-spacing:.2em;color:var(--cb-gold-hi)}
+#sec-cast .cb-cap-t{font-size:.88rem;font-weight:800;letter-spacing:.01em;color:var(--cb-ink);line-height:1.2}
+#sec-cast .cb-cap-rng{flex:none;font-size:.66rem;font-weight:700;color:var(--cb-gold);letter-spacing:.02em;padding:3px 8px 2px;border-radius:999px;border:1px solid rgba(176,141,60,.38);background:rgba(176,141,60,.1);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 표 프레임 — 골드 테두리 · 어두운 격자 */
+#sec-cast .cb-frame{position:relative;overflow:hidden;border:1px solid rgba(224,190,108,.38);border-radius:12px;background:#101014;
+  box-shadow:0 18px 38px rgba(0,0,0,.52),inset 0 0 0 1px rgba(0,0,0,.55)}
 #sec-cast .cb-table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
-#sec-cast .cb-table col.cb-col-role{width:var(--cb-rolew,68px)}
-#sec-cast .cb-table th,#sec-cast .cb-table td{white-space:nowrap;border-bottom:1px solid var(--cb-line);border-right:1px solid rgba(255,255,255,.05)}
+#sec-cast .cb-table col.cb-col-date{width:32px}
+#sec-cast .cb-table col.cb-col-dow{width:20px}
+#sec-cast .cb-table col.cb-col-time{width:36px}
+#sec-cast .cb-table th,#sec-cast .cb-table td{padding:0;white-space:nowrap;border-right:1px solid var(--cb-grid)}
 #sec-cast .cb-table tr > :last-child{border-right:0}
-#sec-cast .cb-table tbody tr:last-child > *{border-bottom:0}
 
-/* 헤더 1행 — 배역 + 날짜(토=블루 틴트 / 일=코랄 틴트) */
-#sec-cast .cb-table thead th{text-align:center;background:#141418}
-#sec-cast .cb-table thead th.cb-roleh{vertical-align:middle;color:var(--cb-red-hi);font-size:.68rem;font-weight:800;letter-spacing:.12em;text-indent:.12em;border-right:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(176,141,60,.4);background:linear-gradient(180deg,#18181d,#131317)}
-#sec-cast .cb-table thead th.cb-day{padding:9px 4px 8px;font-size:.76rem;font-weight:800;letter-spacing:.01em;border-bottom:1px solid rgba(176,141,60,.28)}
-#sec-cast .cb-table thead th.cb-day.sat{color:#AFC8F0;background:linear-gradient(180deg,rgba(96,140,220,.24) 0%,rgba(96,140,220,.06) 100%),#121216;box-shadow:inset 0 2px 0 rgba(126,168,238,.5)}
-#sec-cast .cb-table thead th.cb-day.sun{color:#F5A8A2;background:linear-gradient(180deg,rgba(240,87,92,.24) 0%,rgba(240,87,92,.06) 100%),#121216;box-shadow:inset 0 2px 0 rgba(240,87,92,.55)}
+/* 헤더 바 — 아이보리·골드 그라데이션 바 + 딥 버건디 '일정' */
+#sec-cast .cb-table thead th{height:34px;text-align:center;vertical-align:middle;color:#2a1706;
+  background:linear-gradient(180deg,#F8ECCF 0%,#EAD49D 46%,#D8B874 54%,#C6A257 100%);
+  border-bottom:1px solid #86651f;border-right-color:rgba(96,66,18,.34);text-shadow:0 1px 0 rgba(255,249,230,.5)}
+#sec-cast .cb-table thead th.cb-hsch{font-size:10.5px;font-weight:800;letter-spacing:.26em;text-indent:.26em;color:#F3DCA4;
+  background:linear-gradient(180deg,#7E1D22 0%,#5E1317 52%,#4A0E12 100%);text-shadow:0 1px 0 rgba(0,0,0,.5);
+  border-right:1px solid rgba(224,190,108,.45);border-bottom-color:#3a0b0e}
+#sec-cast .cb-table thead th.cb-hrole{font-size:11.5px;font-weight:800;letter-spacing:-.03em;line-height:1.12;white-space:normal;word-break:keep-all;padding:7px 1px}
+#sec-cast .cb-table.cb-sub thead th.cb-hrole{font-size:10px;letter-spacing:-.045em;padding:7px 0}
 
-/* 헤더 2행 — 회차 + 시간 (두 줄) */
-#sec-cast .cb-table thead th.cb-sess{padding:7px 1px 8px;line-height:1.1;background:#17171c;border-bottom:1px solid rgba(176,141,60,.4)}
-#sec-cast .cb-table thead th.cb-sess .cb-sno{display:block;font-size:.76rem;font-weight:800;letter-spacing:.01em;color:var(--cb-gold-hi);text-shadow:0 0 12px rgba(176,141,60,.22)}
-#sec-cast .cb-table thead th.cb-sess .cb-sno i{font-style:normal;color:var(--cb-red-hi);margin-right:1px}
-#sec-cast .cb-table thead th.cb-sess .cb-stime{display:block;margin-top:2px;font-size:.66rem;font-weight:600;letter-spacing:.01em;color:var(--cb-faint)}
+/* 본문 격자 */
+#sec-cast .cb-table tbody td{height:33px;line-height:1.1;text-align:center;vertical-align:middle;color:var(--cb-ink);background:#131318;border-bottom:1px solid var(--cb-grid-soft)}
+#sec-cast .cb-table tbody tr.cb-daylast > td{border-bottom:1px solid var(--cb-rowline)}
+#sec-cast .cb-table tbody tr.cb-lastgrp > td{border-bottom:0}
+#sec-cast .cb-table tbody tr.cb-weekbreak > td{border-top:2px solid var(--cb-weekline)}
+#sec-cast .cb-table tbody tr:nth-child(even) td.cb-name{background:#17171d}
 
-/* 토/일 경계(3|4, 9|10) 얇은 세로 구분선 */
-#sec-cast .cb-table thead th.cb-sep{border-left:1px solid rgba(255,255,255,.22)}
-#sec-cast .cb-table tbody td.cb-sep{border-left:1px solid var(--cb-line2)}
+/* 일정 3서브열 — 날짜 · 요일(rowspan=3, 토=블루 / 일=코랄) · 시간 */
+#sec-cast .cb-table tbody td.cb-date{font-size:11.5px;font-weight:800;letter-spacing:-.02em;border-right-color:rgba(255,255,255,.09);border-bottom-width:1px}
+#sec-cast .cb-table tbody td.cb-dow{font-size:11px;font-weight:800;letter-spacing:0}
+#sec-cast .cb-table tbody td.cb-date.sat,#sec-cast .cb-table tbody td.cb-dow.sat{color:#C6DAF6;background:linear-gradient(180deg,rgba(96,140,220,.30) 0%,rgba(96,140,220,.12) 100%),#12141b}
+#sec-cast .cb-table tbody td.cb-date.sun,#sec-cast .cb-table tbody td.cb-dow.sun{color:#F8B6B0;background:linear-gradient(180deg,rgba(240,87,92,.28) 0%,rgba(240,87,92,.10) 100%),#17131a}
+#sec-cast .cb-table tbody tr.cb-dayfirst > td.cb-date,#sec-cast .cb-table tbody tr.cb-dayfirst > td.cb-dow{border-bottom:1px solid var(--cb-rowline)}
+#sec-cast .cb-table tbody tr.cb-lastgrp > td.cb-date,#sec-cast .cb-table tbody tr.cb-lastgrp > td.cb-dow{border-bottom:0}
+#sec-cast .cb-table tbody td.cb-time{font-size:10.5px;font-weight:700;letter-spacing:-.01em;color:#E9DDBF;background:#0f0f14;border-right-color:rgba(224,190,108,.28)}
 
-/* 본문 — 세로 11개 배역 */
-#sec-cast .cb-table tbody th,#sec-cast .cb-table tbody td{background:var(--cb-card)}
-#sec-cast .cb-table tbody tr:nth-child(even) td{background:#17171c}
-#sec-cast .cb-table tbody th.cb-role{position:relative;padding:7px 1px 7px 9px;text-align:left;font-size:.7rem;font-weight:800;line-height:1.2;letter-spacing:-.03em;color:var(--cb-gold-hi);background:#16161b;border-right:1px solid rgba(255,255,255,.12)}
-#sec-cast .cb-table tbody tr:nth-child(even) th.cb-role{background:#141419}
-#sec-cast .cb-table tbody th.cb-role::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:2px;border-radius:0 2px 2px 0;background:linear-gradient(180deg,var(--cb-gold),var(--cb-red));opacity:.9}
-#sec-cast .cb-table tbody td{padding:7px 1px;text-align:center;font-size:.72rem;font-weight:600;line-height:1.2;letter-spacing:-.02em;color:var(--cb-ink)}
-#sec-cast .cb-table tbody tr.is-lead td{color:#fffaf1;font-weight:700}
-#sec-cast .cb-table tbody tr.is-lead th.cb-role{color:#F0D28A}
-#sec-cast .cb-table tbody tr.lead-end > *{border-bottom:1px solid rgba(224,190,108,.34)}
-#sec-cast .cb-table tbody .cb-none{color:var(--cb-faint);font-weight:500}
-#sec-cast .cb-table .cb-closed{color:rgba(245,241,234,.42)}
-#sec-cast .cb-table thead th.cb-closed .cb-sno,#sec-cast .cb-table thead th.cb-closed .cb-sno i{color:rgba(245,241,234,.42);text-shadow:none}
-@media (hover:hover){#sec-cast .cb-table tbody tr:hover td{background:#202027}}
+/* 배우 이름 — 3글자 한 줄 고정 */
+#sec-cast .cb-table tbody td.cb-name{font-weight:700;letter-spacing:-.02em;color:#f3efe8;padding:0 1px;overflow:hidden}
+#sec-cast .cb-table.cb-main tbody td.cb-name{font-size:12.5px;color:#FBF7F0}
+#sec-cast .cb-table.cb-sub tbody td.cb-name{font-size:12px}
+#sec-cast .cb-table .cb-none{color:var(--cb-faint);font-weight:500}
+#sec-cast .cb-table tbody tr.cb-closed td.cb-name,#sec-cast .cb-table tbody tr.cb-closed td.cb-time{color:rgba(245,241,234,.4)}
+@media (hover:hover){#sec-cast .cb-table tbody tr:hover td.cb-name{background:#23232b}}
 
-/* 좁은 화면 — 360px 이하 / 320px 초소형에서도 가로 스크롤 없이 */
-@media (max-width:389px){
-  #sec-cast .cb-table col.cb-col-role{width:var(--cb-rolew,60px)}
-  #sec-cast .cb-table tbody td{font-size:.7rem}
-  #sec-cast .cb-table tbody th.cb-role{font-size:.66rem;padding-left:8px}
-  #sec-cast .cb-table thead th.cb-sess .cb-sno{font-size:.72rem}
-  #sec-cast .cb-table thead th.cb-sess .cb-stime{font-size:.62rem}
-  #sec-cast .cb-table thead th.cb-day{font-size:.72rem}
+/* 좁은 화면 — 360px 이하 / 320px 초소형에서도 가로 스크롤·줄바꿈 없이 */
+@media (max-width:399px){
+  #sec-cast .cb-table col.cb-col-date{width:29px}
+  #sec-cast .cb-table col.cb-col-dow{width:18px}
+  #sec-cast .cb-table col.cb-col-time{width:33px}
+  #sec-cast .cb-table tbody td{height:32px}
+  #sec-cast .cb-table tbody td.cb-date{font-size:11px}
+  #sec-cast .cb-table tbody td.cb-dow{font-size:10.5px}
+  #sec-cast .cb-table tbody td.cb-time{font-size:10px}
+  #sec-cast .cb-table.cb-main tbody td.cb-name{font-size:12px}
+  #sec-cast .cb-table.cb-sub tbody td.cb-name{font-size:11.5px}
+  #sec-cast .cb-table thead th.cb-hrole{font-size:11px}
+  #sec-cast .cb-table.cb-sub thead th.cb-hrole{font-size:9.5px}
 }
 @media (max-width:339px){
-  #sec-cast .cb-table col.cb-col-role{width:var(--cb-rolew,56px)}
-  #sec-cast .cb-table tbody td{font-size:.66rem}
-  #sec-cast .cb-table tbody th.cb-role{font-size:.62rem;letter-spacing:-.04em;padding-left:7px}
-  #sec-cast .cb-table thead th.cb-roleh{font-size:.62rem;letter-spacing:.06em;text-indent:.06em}
-  #sec-cast .cb-table thead th.cb-sess .cb-sno{font-size:.68rem}
-  #sec-cast .cb-table thead th.cb-sess .cb-stime{font-size:.58rem}
-  #sec-cast .cb-table thead th.cb-day{font-size:.68rem;padding:8px 2px 7px}
-  #sec-cast .cb-cap{padding:10px 10px 9px 11px}
-  #sec-cast .cb-cap-t b{font-size:.82rem}
-  #sec-cast .cb-cap-date{font-size:.72rem}
+  #sec-cast .cb-table col.cb-col-date{width:27px}
+  #sec-cast .cb-table col.cb-col-dow{width:15px}
+  #sec-cast .cb-table col.cb-col-time{width:30px}
+  #sec-cast .cb-table tbody td{height:31px}
+  #sec-cast .cb-table tbody td.cb-date{font-size:10.5px}
+  #sec-cast .cb-table tbody td.cb-dow{font-size:10px}
+  #sec-cast .cb-table tbody td.cb-time{font-size:9.5px}
+  #sec-cast .cb-table.cb-main tbody td.cb-name{font-size:11.5px}
+  #sec-cast .cb-table.cb-sub tbody td.cb-name{font-size:10.5px;letter-spacing:-.04em}
+  #sec-cast .cb-table thead th.cb-hrole{font-size:10.5px}
+  #sec-cast .cb-table.cb-sub thead th.cb-hrole{font-size:9.5px}
+  #sec-cast .cb-hero-t{font-size:.86rem;letter-spacing:.14em}
+  #sec-cast .cb-cap-k{display:none}
+  #sec-cast .cb-cap-t{font-size:.82rem}
+  #sec-cast .cb-cap-rng{font-size:.62rem;padding:2px 7px 1px}
 }
