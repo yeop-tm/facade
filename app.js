@@ -75,6 +75,13 @@
     return "";
   }
   const photoOf = (name, kind) => actorPhotoRaw(name, kind) || avatarFallback(name);
+  /* 비콘스필드 배역은 주연(하얀옷)이 아니라 앙상블(검은옷) 사진을 쓴다 */
+  const ENSEMBLE_PHOTO_ROLES = ["비콘스필드", "beaconsfield"];
+  function rolePhotoKind(role, kind) {
+    if (kind === "ensemble") return "ensemble";
+    const r = String(role || "").trim();
+    return ENSEMBLE_PHOTO_ROLES.indexOf(r) >= 0 || ENSEMBLE_PHOTO_ROLES.indexOf(r.toLowerCase()) >= 0 ? "ensemble" : "lead";
+  }
 
   /* ---------------- 카톡 공유 SDK 키 ---------------- */
   function ensureKakaoSdk() {
@@ -438,10 +445,11 @@
     </button>`;
   }
 
-  function fcRoleCardHtml(name, roleLabel, kind) {
-    return `<button type="button" class="fc-gc${kind === "ensemble" ? " ens" : ""}" data-fc="${esc(name)}" data-fc-kind="${kind}" aria-label="${esc(roleLabel)} ${esc(name)}, 배우 정보 보기">
+  function fcRoleCardHtml(name, roleLabel, kind, photoKind) {
+    const pk = photoKind || kind;
+    return `<button type="button" class="fc-gc${kind === "ensemble" ? " ens" : ""}" data-fc="${esc(name)}" data-fc-kind="${kind}" data-fc-photo="${esc(pk)}" aria-label="${esc(roleLabel)} ${esc(name)}, 배우 정보 보기">
       <span class="fc-grole">${esc(roleLabel)}</span>
-      <span class="fc-gph"><img src="${esc(actorPhotoUrl(name, kind))}" alt="" decoding="async"></span>
+      <span class="fc-gph"><img src="${esc(actorPhotoUrl(name, pk))}" alt="" decoding="async"></span>
       <span class="fc-gnm">${esc(name)}</span>
     </button>`;
   }
@@ -461,7 +469,7 @@
         return name ? fcRoleCardHtml(name, label, "ensemble") : fcEmptyCardHtml(label);
       }
       const name = castOf(it, no);
-      return name ? fcRoleCardHtml(name, it, "lead") : fcEmptyCardHtml(it);
+      return name ? fcRoleCardHtml(name, it, "lead", rolePhotoKind(it, "lead")) : fcEmptyCardHtml(it);
     }).join("");
     return `<div class="fc-grow cols-${row.cols}">${cards}</div>`;
   }
@@ -524,11 +532,14 @@
     const main = Array.from(new Set(faces.filter((f) => !f.ens).map((f) => f.role)));
     const hasLead = faces.some((f) => !f.ens);
     const fromEns = !!(from && from.dataset && from.dataset.fcKind === "ensemble");
-    const avKind = (fromEns && actorPhotoRaw(name, "ensemble")) ? "ensemble" : (hasLead && actorPhotoRaw(name, "lead") ? "lead" : (actorPhotoRaw(name, "ensemble") ? "ensemble" : "lead"));
+    const fromPhoto = from && from.dataset && from.dataset.fcPhoto;
+    const hasLeadPhotoRole = faces.some((f) => !f.ens && rolePhotoKind(f.role) === "lead");
+    const wantEns = fromEns || fromPhoto === "ensemble" || !hasLeadPhotoRole;
+    const avKind = (wantEns && actorPhotoRaw(name, "ensemble")) ? "ensemble" : (hasLead && actorPhotoRaw(name, "lead") ? "lead" : (actorPhotoRaw(name, "ensemble") ? "ensemble" : "lead"));
     const ov = document.createElement("div"); ov.className = "fc-ov";
     ov.innerHTML = `<div class="fc-sh" role="dialog" aria-modal="true" aria-label="${esc(name)} 배역"><div class="grab" aria-hidden="true"></div>
       <div class="top"><div class="av"><img src="${esc(actorPhotoUrl(name, avKind))}" alt="${esc(name)}"></div><div><h4>${esc(name)}</h4><p>${esc(main.join(", ") || "앙상블")}</p></div></div>
-      <div class="faces">${faces.map((f) => `<div class="face${f.ens ? " ens" : ""}"><span class="t">${esc(f.week)}</span><span class="fph"><img src="${esc(actorPhotoUrl(name, f.ens ? "ensemble" : "lead"))}" alt="" loading="lazy"></span><div><b>${esc(f.role)}</b><div class="chips">${f.sessions.map((s) => `<span class="chip">${esc(chipLabel(s))}</span>`).join("")}</div></div></div>`).join("")}</div>
+      <div class="faces">${faces.map((f) => { const pk = f.ens ? "ensemble" : rolePhotoKind(f.role) || "lead"; return `<div class="face${f.ens ? " ens" : ""}" data-role="${esc(f.role)}" data-photo="${esc(pk)}"><span class="t">${esc(f.week)}</span><span class="fph"><img src="${esc(actorPhotoUrl(name, pk))}" alt="" loading="lazy"></span><div><b>${esc(f.role)}</b><div class="chips">${f.sessions.map((s) => `<span class="chip">${esc(chipLabel(s))}</span>`).join("")}</div></div></div>`; }).join("")}</div>
       <button type="button" class="close">닫기</button></div>`;
     document.body.appendChild(ov); document.body.style.overflow = "hidden";
     requestAnimationFrame(() => ov.classList.add("show"));
