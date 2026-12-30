@@ -426,8 +426,16 @@
       }).join("");
       return `<div class="fc-week"><div class="fc-weeklbl"><b>${esc(w.label || "")}</b><span>${esc(fcWeekRange(w))}</span></div><div class="fc-days">${dayHtml}</div></div>`;
     }).join("");
-    const sum = cur ? `<p class="fc-now ${fcDowClass(fcDowOf(cur))}" aria-live="polite"><span class="fc-now-l"><span class="fc-now-k">선택 회차</span><span class="fc-now-main"><b>${cur.no}회차</b><span class="fc-now-dot" aria-hidden="true">·</span><span class="fc-now-date">${esc(dateLabel(cur))}</span>${cur.part ? `<span class="fc-now-part">${esc(cur.part)}</span>` : ""}</span></span>${cur.time ? `<span class="fc-now-time">${esc(cur.time)}</span>` : ""}</p>` : "";
-    return `<div class="fc-picker">${weeks}</div>${sum}`;
+    return `<div class="fc-picker">${weeks}</div>`;
+  }
+
+  function fcNowHtml() {
+    const cur = fcCurSession(); if (!cur) return "";
+    const desc = `${cur.no}회차 ${dateLabel(cur)}${cur.part ? " " + cur.part : ""}${cur.time ? " " + cur.time : ""}`;
+    return `<button type="button" class="fc-now ${fcDowClass(fcDowOf(cur))}" title="눌러서 회차 변경" aria-label="선택 회차 ${esc(desc)}. 눌러서 회차 선택란으로 이동">
+      <span class="fc-now-l"><span class="fc-now-k">선택 회차</span><span class="fc-now-main"><b>${cur.no}회차</b><span class="fc-now-dot" aria-hidden="true">·</span><span class="fc-now-date">${esc(dateLabel(cur))}</span>${cur.part ? `<span class="fc-now-part">${esc(cur.part)}</span>` : ""}</span></span>
+      <span class="fc-now-side">${cur.time ? `<span class="fc-now-time">${esc(cur.time)}</span>` : ""}<span class="fc-now-change"><span class="fc-now-change-t">변경</span><span class="fc-now-caret" aria-hidden="true">▴</span></span></span>
+    </button>`;
   }
 
   function fcRoleCardHtml(name, roleLabel, kind) {
@@ -465,14 +473,16 @@
   function buildFullcast() {
     const host = $("#fullcast"); if (!host) return;
     host.innerHTML = `<header class="fc-intro"><p class="fc-eyebrow">FACADE</p><p class="fc-title" aria-hidden="true">CAST</p><span class="fc-rule" aria-hidden="true"></span></header>
-      <div class="fc-teambar"><div class="fc-pickerhost"></div></div><div class="fc-list"></div>`;
-    const pickerHost = host.querySelector(".fc-pickerhost"), listEl = host.querySelector(".fc-list");
-    const draw = () => { pickerHost.innerHTML = fcPickerHtml(); listEl.innerHTML = fullcastListHtml(); };
+      <div class="fc-teambar"><div class="fc-pickerhost"></div></div><div class="fc-nowbar" id="fcNowHost" aria-live="polite"></div><div class="fc-list"></div>`;
+    const pickerHost = host.querySelector(".fc-pickerhost"), nowHost = host.querySelector("#fcNowHost"), listEl = host.querySelector(".fc-list");
+    const draw = () => { pickerHost.innerHTML = fcPickerHtml(); nowHost.innerHTML = fcNowHtml(); listEl.innerHTML = fullcastListHtml(); };
     const setTop = () => { const tb = $("#tabs"); host.style.setProperty("--fc-top", (tb ? tb.offsetHeight : 64) + "px"); };
     setTop();
     if (!host._bound) {
       host._bound = true;
       host.addEventListener("click", (ev) => {
+        const nb = ev.target.closest(".fc-now");
+        if (nb) { const tm = host.querySelector(".fc-teambar"); if (tm) tm.scrollIntoView({ behavior: "smooth", block: "start" }); return; }
         const ts = ev.target.closest("[data-fcsess]");
         if (ts) {
           const no = Number(ts.dataset.fcsess);
