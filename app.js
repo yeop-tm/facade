@@ -505,9 +505,7 @@
   }
   function buildFullcast() {
     const host = $("#fullcast"); if (!host) return;
-    const actors = allActors();
-    host.innerHTML = `<header class="fc-intro"><p class="fc-eyebrow">FACADE</p><p class="fc-title" aria-hidden="true">CAST</p><span class="fc-rule" aria-hidden="true"></span>
-      <div class="fc-facts"><div><b>${actors.length}</b>배우</div><div><b>${CFG.weeks.length}</b>주차</div><div><b>${CFG.sessions.length}</b>회차</div></div></header>
+    host.innerHTML = `<header class="fc-intro"><p class="fc-eyebrow">FACADE</p><p class="fc-title" aria-hidden="true">CAST</p><span class="fc-rule" aria-hidden="true"></span></header>
       <div class="fc-teambar"><div class="fc-seg" role="group" aria-label="주차별로 보기"></div><div class="fc-sess" role="group" aria-label="회차별로 보기"></div></div><div class="fc-list"></div>`;
     const segEl = host.querySelector(".fc-seg"), sessEl = host.querySelector(".fc-sess"), listEl = host.querySelector(".fc-list");
     const draw = () => { segEl.innerHTML = fcSegHtml(); sessEl.innerHTML = fcSessHtml(); listEl.innerHTML = fullcastListHtml(); };
