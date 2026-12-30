@@ -396,12 +396,12 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .fc-ov .hero .role.ens{color:#f3efe8;background:none;border:0}
 .fc-ov .sched{padding:22px 16px 0}
 .fc-ov .wkg + .wkg{margin-top:16px}
-.fc-ov .wk{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:.76rem;font-weight:700;letter-spacing:.03em}
+.fc-ov .wk{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:1rem;font-weight:800;letter-spacing:.02em;line-height:1.25}
 .fc-ov .wk::before,.fc-ov .wk::after{content:"";flex:1;height:1px}
 .fc-ov .wk::before{background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.14))}
 .fc-ov .wk::after{background:linear-gradient(90deg,rgba(255,255,255,.14),rgba(255,255,255,0))}
-.fc-ov .wk b{color:#F0575C;font-weight:800}
-.fc-ov .wk span{font-size:.72rem;font-weight:600;color:#8f8a83;font-variant-numeric:tabular-nums}
+.fc-ov .wk b{color:#F0575C;font-weight:800;font-size:16px}
+.fc-ov .wk span{font-size:13px;font-weight:600;color:#8f8a83;font-variant-numeric:tabular-nums}
 .fc-ov .srows{display:flex;flex-direction:column;gap:6px}
 .fc-ov .srow{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-height:46px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.075)}
 .fc-ov .sno{flex:none;display:inline-flex;align-items:center;justify-content:flex-start;min-width:30px;padding:0;border-radius:0;background:none;border:0;color:#f3efe8;font-size:.82rem;font-weight:800;line-height:1.2;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
