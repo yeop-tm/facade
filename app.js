@@ -357,7 +357,6 @@
     const block = (kind, kicker, title, roles) => `<section class="cb-block cb-block-${kind}" aria-label="${esc(title)} 캐스팅 스케줄">
       <header class="cb-cap">
         <span class="cb-cap-l"><span class="cb-cap-k">${esc(kicker)}</span><span class="cb-cap-t">${esc(title)}</span></span>
-        <span class="cb-cap-rng">${roles.length}배역 · ${CFG.sessions.length}회차</span>
       </header>
       <div class="cb-frame">${castSchedTableHtml(roles, kind, title)}</div>
     </section>`;
