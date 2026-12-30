@@ -397,13 +397,33 @@
     return am === bm ? `${a}~${b.split("/")[1]}` : `${a}~${b}`;
   }
 
+  function fcDowOf(s) {
+    if (s.dow === "토" || s.dow === "일") return s.dow;
+    const d = new Date(`${s.date}T00:00:00`).getDay();
+    return d === 6 ? "토" : d === 0 ? "일" : (s.dow || "");
+  }
+  function fcDowClass(dow) { return dow === "토" ? "sat" : dow === "일" ? "sun" : "day"; }
+
   function fcPickerHtml() {
     const cur = fcCurSession(), curNo = cur ? Number(cur.no) : null;
     const weeks = CFG.weeks.map((w) => {
       const list = CFG.sessions.filter((s) => s.week === w.id);
       if (!list.length) return "";
-      const chips = list.map((s) => `<button type="button" class="fc-ep" data-fcsess="${s.no}" aria-pressed="${Number(s.no) === curNo}" aria-label="${s.no}회차 ${esc(dateLabel(s))} ${esc(s.part || "")} ${esc(s.time || "")}">${s.no}회</button>`).join("");
-      return `<div class="fc-week"><div class="fc-weeklbl"><b>${esc(w.label || "")}</b><span>${esc(fcWeekRange(w))}</span></div><div class="fc-epgrid" style="grid-template-columns:repeat(${list.length},minmax(0,1fr))" role="group" aria-label="${esc(w.label || "")} 회차 선택">${chips}</div></div>`;
+      const days = [];
+      list.forEach((s) => {
+        const dow = fcDowOf(s);
+        let g = days.find((d) => d.date === s.date);
+        if (!g) { g = { date: s.date, dow, cls: fcDowClass(dow), items: [] }; days.push(g); }
+        g.items.push(s);
+      });
+      const dayHtml = days.map((d, i) => {
+        const chips = d.items.map((s) => `<button type="button" class="fc-ep" data-fcsess="${s.no}" aria-pressed="${Number(s.no) === curNo}" aria-label="${s.no}회차 ${esc(dateLabel(s))} ${esc(s.part || "")} ${esc(s.time || "")}">${s.no}회</button>`).join("");
+        const sep = i ? `<span class="fc-daysep" aria-hidden="true"></span>` : "";
+        const head = `<div class="fc-dayh"><span class="fc-dayh-d">${esc(mdOf(d.date))}</span>${d.dow ? `<span class="fc-dayh-w">${esc(d.dow)}</span>` : ""}</div>`;
+        const aria = `${(w.label || "") + " "}${dateLabel(d.items[0])}${d.dow ? " " + d.dow + "요일" : ""} 회차 선택`;
+        return `${sep}<div class="fc-day ${d.cls}">${head}<div class="fc-epgrid" style="grid-template-columns:repeat(${d.items.length},minmax(0,1fr))" role="group" aria-label="${esc(aria)}">${chips}</div></div>`;
+      }).join("");
+      return `<div class="fc-week"><div class="fc-weeklbl"><b>${esc(w.label || "")}</b><span>${esc(fcWeekRange(w))}</span></div><div class="fc-days">${dayHtml}</div></div>`;
     }).join("");
     const sum = cur ? `<p class="fc-now" aria-live="polite"><span class="fc-now-k">선택 회차</span><b>${cur.no}회차</b><span class="fc-now-v">${esc(dateLabel(cur))} ${esc(cur.part || "")} ${esc(cur.time || "")}</span></p>` : "";
     return `<div class="fc-picker">${weeks}</div>${sum}`;
