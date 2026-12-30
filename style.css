@@ -347,8 +347,8 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .fc-now-dot{font-weight:700;color:#9a948b}
 .fc-now.sat .fc-now-date{color:#A9C6E2}
 .fc-now.sun .fc-now-date{color:#F29B96}
-.fc-now-side{display:flex;align-items:center;gap:7px;flex:none;min-width:0}
-.fc-now-time{display:inline-flex;align-items:center;justify-content:center;flex:none;white-space:nowrap;padding:4px 10px 5px;border-radius:999px;background:rgba(240,210,138,.14);border:1px solid rgba(224,190,108,.5);box-shadow:0 2px 10px rgba(0,0,0,.28);color:#F0D28A;font-size:17px;font-weight:800;letter-spacing:.01em;line-height:1.05}
+.fc-now-side{display:flex;align-items:center;gap:9px;flex:none;min-width:0}
+.fc-now-time{display:inline-flex;align-items:center;justify-content:center;flex:none;white-space:nowrap;color:#f3efe8;font-size:17px;font-weight:800;letter-spacing:.01em;line-height:1.05}
 .fc-now-change{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:700;letter-spacing:.02em;color:#B8B1A6;white-space:nowrap}
 .fc-now-caret{display:inline-block;font-size:10px;line-height:1;color:#D9B45B;transform:translateY(-1px)}
 
@@ -420,7 +420,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 @media (max-width:410px){.fc-list{padding-left:16px;padding-right:16px}.fc-grow.cols-4{gap:4px}.fc-grow.cols-4 .fc-gc{padding-left:2px;padding-right:2px}.fc-grow.cols-4 .fc-grole{font-size:11px;letter-spacing:0;padding-left:0;padding-right:0}}
 @media (max-width:359px){.fc-list{padding-left:14px;padding-right:14px}.fc-grow.cols-4{gap:3px}.fc-grow.cols-4 .fc-gc{padding-left:1px;padding-right:1px}.fc-grow.cols-4 .fc-grole{font-size:10.5px;letter-spacing:-.02em}.fc-gnm{font-size:.74rem}}
 @media (max-width:359px){.fc-now-change-t{display:none}}
-@media (max-width:339px){.fc-now{column-gap:6px;padding:7px 9px 7px 11px}.fc-now-main{font-size:14px;gap:4px}.fc-now-side{gap:5px}.fc-now-time{padding:4px 9px 5px;font-size:16px}}
+@media (max-width:339px){.fc-now{column-gap:6px;padding:7px 9px 7px 11px}.fc-now-main{font-size:14px;gap:4px}.fc-now-side{gap:7px}.fc-now-time{font-size:16px}}
 @media (prefers-reduced-motion:reduce){.fc *,.fc-ov,.fc-ov *{transition:none!important}}
 
 /* ===== 캐스팅 보드 섹션 — 페이지 맨 아래 검정(다크) 밴드 ===== */
