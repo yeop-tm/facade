@@ -38,6 +38,5 @@
   <text x="600" y="1160" text-anchor="middle" fill="#eeeae2" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="128" letter-spacing="12">FACADE</text>
   <text x="600" y="1245" text-anchor="middle" fill="#cfc8bb" font-family="'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="34" letter-spacing="4">2027. 1. 23(토) ~ 1. 31(일) · 총 12회차</text>
   <line x1="430" y1="1300" x2="770" y2="1300" stroke="#b08d3c" stroke-opacity=".6" stroke-width="1.5"/>
-  <text x="600" y="1365" text-anchor="middle" fill="#9a8f7c" font-family="'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="27" letter-spacing="3">초청 관객 전용 예매 페이지</text>
   <text x="600" y="1590" text-anchor="middle" fill="#5c554a" font-family="'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif" font-size="24">포스터 자리 이미지 — images/poster.svg (실제 포스터로 교체하세요)</text>
 </svg>

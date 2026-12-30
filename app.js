@@ -85,11 +85,10 @@
     Object.values(CFG.ensemble).forEach((arr) => (arr || []).forEach((n) => n && seen.add(n)));
     return Array.from(seen);
   }
+  /* 사진이 없는 배우용 자리 이미지 — 주변 배우 사진처럼 차분한 검정·남색 톤(빨간 바탕 금지) */
   function avatarFallback(name) {
-    const palette = [["#1b222c", "#3b4a5c", "#AFC3D6"], ["#2a1a1c", "#5a2428", "#E0242C"], ["#1e1e22", "#3a3a42", "#EEEBE5"], ["#182420", "#2f463c", "#B08D3C"]];
-    let h = 0; String(name).split("").forEach((ch) => { h = (h * 31 + ch.charCodeAt(0)) >>> 0; });
-    const p = palette[h % palette.length];
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800"><defs><linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset="1" stop-color="${p[1]}"/></linearGradient></defs><rect width="600" height="800" fill="url(#p)"/><circle cx="300" cy="300" r="118" fill="#0b0b0d" opacity=".55"/><path d="M96 800 C96 600 190 500 300 500 C410 500 504 600 504 800 Z" fill="#0b0b0d" opacity=".55"/><text x="300" y="360" text-anchor="middle" fill="${p[2]}" opacity=".85" font-family="Georgia,serif" font-weight="700" font-size="150">${esc(String(name)[0] || "?")}</text></svg>`;
+    const p = ["#131824", "#1d2436", "#c9ced8"];
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800"><defs><linearGradient id="p" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${p[0]}"/><stop offset="1" stop-color="${p[1]}"/></linearGradient></defs><rect width="600" height="800" fill="url(#p)"/><circle cx="300" cy="300" r="118" fill="#0b0e16" opacity=".6"/><path d="M96 800 C96 600 190 500 300 500 C410 500 504 600 504 800 Z" fill="#0b0e16" opacity=".6"/><text x="300" y="360" text-anchor="middle" fill="${p[2]}" opacity=".85" font-family="Georgia,serif" font-weight="700" font-size="150">${esc(String(name)[0] || "?")}</text></svg>`;
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
   function actorPhotoRaw(name, kind) {
@@ -419,6 +418,7 @@
       <div class="cb-hero" aria-hidden="true"><span class="cb-hero-t">CASTING SCHEDULE</span></div>
       ${block("main", "MAIN CAST", "주연 · 주요 배역", CAST_SCHED_MAIN)}
       ${block("sub", "SUPPORTING CAST", "조연 · 단역", CAST_SCHED_SUB)}
+      <footer class="cb-foot">캐스팅 및 스케줄은 극단의 사정에 따라 변경될 수 있습니다.</footer>
     </div>`;
   }
 
@@ -509,7 +509,7 @@
 
   function fcRoleCardHtml(name, roleLabel, kind, photoKind) {
     const pk = photoKind || kind;
-    return `<button type="button" class="fc-gc${kind === "ensemble" ? " ens" : ""}" data-fc="${esc(name)}" data-fc-kind="${kind}" data-fc-photo="${esc(pk)}" aria-label="${esc(roleLabel)} ${esc(name)}, 배우 정보 보기">
+    return `<button type="button" class="fc-gc${kind === "ensemble" ? " ens" : ""}" data-fc="${esc(name)}" data-fc-kind="${kind}" data-fc-photo="${esc(pk)}" data-fc-role="${esc(roleLabel)}" aria-label="${esc(roleLabel)} ${esc(name)}, 배우 정보 보기">
       <span class="fc-grole">${esc(roleLabel)}</span>
       <span class="fc-gph"><img src="${esc(actorPhotoUrl(name, pk))}" alt="" decoding="async"></span>
       <span class="fc-gnm">${esc(name)}</span>
@@ -588,6 +588,41 @@
     }
     return out;
   }
+  /* 배역 카드의 짧은 라벨(지킬·비콘스필드·남자 앙상블 1 …)을 상세 창에 보여 줄 표준 배역 이름으로 */
+  function roleDisplayLabel(roleLabel) {
+    const r = String(roleLabel || "").trim();
+    if (!r) return "";
+    const cr = CFG.castRoles.find((x) => roleKey(x) === r || x.kr === r);
+    if (cr) return cr.kr;
+    for (const row of FC_GRID_ROWS) {
+      if (row.type !== "ens") continue;
+      const hit = row.items.find((it) => it[1] === r);
+      if (hit) return "앙상블 · " + hit[0];
+    }
+    return r;
+  }
+  /* 배우 상세 창 : 이 배우가 출연하는 회차 목록 (주차별 · 회차 순 — 회차·날짜·요일·시간·배역) */
+  function actorSchedHtml(faces) {
+    const groups = [];
+    faces.forEach((f) => {
+      let g = groups.find((x) => x.week === f.week);
+      if (!g) { g = { week: f.week, items: [] }; groups.push(g); }
+      f.sessions.forEach((s) => g.items.push({ s: s, role: f.role, ens: f.ens }));
+    });
+    return groups.map((g) => {
+      const w = CFG.weeks.find((x) => x.label === g.week);
+      const rows = g.items.slice().sort((a, b) => Number(a.s.no) - Number(b.s.no)).map((it) => {
+        const s = it.s, dow = s.dow || fcDowOf(s);
+        const time = [s.part, s.time].filter(Boolean).join(" ");
+        return `<div class="srow${it.ens ? " ens" : ""}" data-sess="${s.no}" data-role="${esc(it.role)}">
+          <span class="sno">${s.no}회</span>
+          <span class="swhen"><b class="sdate ${fcDowClass(dow)}">${esc(mdOf(s.date))}${dow ? `(${esc(dow)})` : ""}</b><span class="stime">${esc(time)}</span></span>
+          <span class="srole">${esc(it.role)}</span>
+        </div>`;
+      }).join("");
+      return `<section class="wkg" data-week="${esc(g.week)}"><div class="wk"><b>${esc(g.week)}</b>${w && w.range ? `<span>${esc(w.range)}</span>` : ""}</div><div class="srows">${rows}</div></section>`;
+    }).join("");
+  }
   function openActorSheet(name, from) {
     if (fcSheetClose) { try { fcSheetClose(); } catch (_) {} }
     const faces = facesOf(name);
@@ -595,14 +630,26 @@
     const hasLead = faces.some((f) => !f.ens);
     const fromEns = !!(from && from.dataset && from.dataset.fcKind === "ensemble");
     const fromPhoto = from && from.dataset && from.dataset.fcPhoto;
+    const fromRole = (from && from.dataset && from.dataset.fcRole) || "";
     const hasLeadPhotoRole = faces.some((f) => !f.ens && rolePhotoKind(f.role) === "lead");
     const wantEns = fromEns || fromPhoto === "ensemble" || !hasLeadPhotoRole;
     const avKind = (wantEns && actorPhotoRaw(name, "ensemble")) ? "ensemble" : (hasLead && actorPhotoRaw(name, "lead") ? "lead" : (actorPhotoRaw(name, "ensemble") ? "ensemble" : "lead"));
+    const roleLine = roleDisplayLabel(fromRole) || main.join(" · ") || "앙상블";
+    const roleEns = roleLine.indexOf("앙상블") === 0;
+    const count = faces.reduce((n, f) => n + f.sessions.length, 0);
+    const hasPhoto = !!actorPhotoRaw(name, avKind);
     const ov = document.createElement("div"); ov.className = "fc-ov";
-    ov.innerHTML = `<div class="fc-sh" role="dialog" aria-modal="true" aria-label="${esc(name)} 배역"><div class="grab" aria-hidden="true"></div>
-      <div class="top"><div class="av"><img src="${esc(actorPhotoUrl(name, avKind))}" alt="${esc(name)}"></div><div><h4>${esc(name)}</h4><p>${esc(main.join(", ") || "앙상블")}</p></div></div>
-      <div class="faces">${faces.map((f) => { const pk = f.ens ? "ensemble" : rolePhotoKind(f.role) || "lead"; return `<div class="face${f.ens ? " ens" : ""}" data-role="${esc(f.role)}" data-photo="${esc(pk)}"><span class="t">${esc(f.week)}</span><span class="fph"><img src="${esc(actorPhotoUrl(name, pk))}" alt="" loading="lazy"></span><div><b>${esc(f.role)}</b><div class="chips">${f.sessions.map((s) => `<span class="chip">${esc(chipLabel(s))}</span>`).join("")}</div></div></div>`; }).join("")}</div>
-      <button type="button" class="close">닫기</button></div>`;
+    ov.innerHTML = `<div class="fc-sh" role="dialog" aria-modal="true" aria-label="${esc(name)} 배우 정보">
+      <div class="shbar"><span class="grab" aria-hidden="true"></span><button type="button" class="x" aria-label="닫기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+      <div class="hero">
+        <div class="bph${hasPhoto ? "" : " ph"}" data-kind="${esc(avKind)}"><img src="${esc(actorPhotoUrl(name, avKind))}" alt="${esc(name)}"></div>
+        <h4>${esc(name)}</h4>
+        <p class="role${roleEns ? " ens" : ""}">${esc(roleLine)}</p>
+        <p class="cnt">출연 ${count}회</p>
+      </div>
+      <div class="sched">${actorSchedHtml(faces)}</div>
+      <div class="shfoot"><button type="button" class="close">닫기</button></div>
+    </div>`;
     document.body.appendChild(ov); document.body.style.overflow = "hidden";
     requestAnimationFrame(() => ov.classList.add("show"));
     let histOk = false;
@@ -622,8 +669,8 @@
     try { history.pushState({ fcSheet: 1 }, ""); histOk = true; window.addEventListener("popstate", onPop); } catch (_) {}
     document.addEventListener("keydown", onKey);
     ov.addEventListener("click", (x) => { if (x.target === ov) close(false); });
-    ov.querySelector(".close").onclick = () => close(false);
-    ov.querySelector(".close").focus();
+    ov.querySelectorAll(".x,.close").forEach((b) => { b.onclick = () => close(false); });
+    const fb = ov.querySelector(".x"); if (fb) fb.focus();
   }
 
   /* ---------------- 공유하기 ---------------- */
