@@ -405,7 +405,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 #sec-cast .sec-head::after{content:"CASTING BOARD";font-family:"Cinzel","Times New Roman",serif;font-size:.64rem;letter-spacing:.3em;color:rgba(235,228,216,.5);font-weight:700;white-space:nowrap}
 
 /* ===== 프로 CASTING SCHEDULE 2표 — 세로=일정(날짜·요일·시간), 가로=배역 (가로 스크롤 없음) ===== */
-#sec-cast .cb{--cb-grid:rgba(255,255,255,.11);--cb-grid-soft:rgba(255,255,255,.07);--cb-rowline:rgba(255,255,255,.20);--cb-weekline:rgba(217,207,192,.45);
+#sec-cast .cb{--cb-grid:rgba(255,255,255,.11);--cb-grid-soft:rgba(255,255,255,.07);--cb-rowline:rgba(255,255,255,.20);--cb-weekline:rgba(170,70,76,.55);
   display:flex;flex-direction:column;gap:20px;min-width:0}
 
 /* 상단 중앙 타이틀 — CASTING SCHEDULE (단색 아이보리) */
@@ -429,12 +429,12 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 #sec-cast .cb-table th,#sec-cast .cb-table td{padding:0;white-space:nowrap;border-right:1px solid var(--cb-grid)}
 #sec-cast .cb-table tr > :last-child{border-right:0}
 
-/* 헤더 바 — 전 열 동일한 플랫 샴페인 단색 + 차콜 볼드 텍스트 */
-#sec-cast .cb-table thead th{height:34px;text-align:center;vertical-align:middle;color:#141418;
-  background:#d9cfc0;
-  border-bottom:1px solid rgba(20,20,24,.35);border-right-color:rgba(20,20,24,.16)}
-#sec-cast .cb-table thead th.cb-hsch{font-size:10.5px;font-weight:800;letter-spacing:.26em;text-indent:.26em;color:#141418;
-  background:#d9cfc0;border-right:1px solid rgba(20,20,24,.16)}
+/* 헤더 바 — 전 열 동일한 플랫 짙은 버건디 단색 + 아이보리 화이트 볼드 텍스트 */
+#sec-cast .cb-table thead th{height:34px;text-align:center;vertical-align:middle;color:#f5f1ea;
+  background:#5f1a1f;
+  border-bottom:1px solid rgba(255,255,255,.24);border-right-color:rgba(255,255,255,.16)}
+#sec-cast .cb-table thead th.cb-hsch{font-size:10.5px;font-weight:800;letter-spacing:.26em;text-indent:.26em;color:#f5f1ea;
+  background:#5f1a1f;border-right:1px solid rgba(255,255,255,.16)}
 #sec-cast .cb-table thead th.cb-hrole{font-size:11.5px;font-weight:800;letter-spacing:-.03em;line-height:1.12;white-space:normal;word-break:keep-all;padding:7px 1px}
 #sec-cast .cb-table.cb-sub thead th.cb-hrole{font-size:10px;letter-spacing:-.045em;padding:7px 0}
 
