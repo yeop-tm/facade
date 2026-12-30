@@ -363,6 +363,12 @@
   const CAST_SCHED_SUB = ["스트라이드", "주교", "글로솝", "아치발드", "비콘스필드", "새비지"];
   /* 긴 배역명은 좁은 폭에서만 이름 중간이 아니라 보기 좋은 자리에서 두 줄로 나뉘게 */
   const CAST_HDR_WBR = { "스트라이드": "스트라<wbr>이드", "비콘스필드": "비콘스<wbr>필드", "아치발드": "아치<wbr>발드" };
+  /* 화면 표시용 배역 이름 — content.js castTable 키("스트라이드"·"주교"·"비콘스필드")는 그대로 두고 표시 라벨만 바꿉니다 */
+  const ROLE_DISPLAY = { "스트라이드": "스트라이드/스파이더", "주교": "주교/사제", "비콘스필드": "비콘스필드/귀니" };   // 배우 상세 모달 (상단 라벨 · 출연 회차 행)
+  const ROLE_CARD_LABEL = { "주교": "주교/사제" };                                     // 상세 캐스팅 기본 카드 (스트라이드는 그대로)
+  const ROLE_HDR_HTML = { "주교": "<span class=\"cb-hwide\">주교/사제</span><span class=\"cb-hnarrow\">주교<br>/사제</span>" };
+  const roleDisplayText = (kr) => ROLE_DISPLAY[kr] || kr;
+  const roleCardLabel = (kr) => ROLE_CARD_LABEL[kr] || kr;
   const cbDowClass = (dow) => (dow === "토" ? "sat" : dow === "일" ? "sun" : "day");
 
   function castSchedTableHtml(roles, kind, label) {
@@ -375,7 +381,7 @@
       if (last && last.date === s.date) last.items.push(s);
       else groups.push({ date: s.date, dow: s.dow || "", week: s.week, items: [s] });
     });
-    const head = roles.map((r) => `<th scope="col" class="cb-hrole">${CAST_HDR_WBR[r] || esc(r)}</th>`).join("");
+    const head = roles.map((r) => `<th scope="col" class="cb-hrole">${ROLE_HDR_HTML[r] || CAST_HDR_WBR[r] || esc(r)}</th>`).join("");
     const cols = `<colgroup><col class="cb-col-date" /><col class="cb-col-dow" /><col class="cb-col-time" />${roles.map(() => "<col />").join("")}</colgroup>`;
     let rows = "";
     groups.forEach((g, gi) => {
@@ -507,9 +513,10 @@
     </button>`;
   }
 
-  function fcRoleCardHtml(name, roleLabel, kind, photoKind) {
+  function fcRoleCardHtml(name, roleLabel, kind, photoKind, roleKey) {
     const pk = photoKind || kind;
-    return `<button type="button" class="fc-gc${kind === "ensemble" ? " ens" : ""}" data-fc="${esc(name)}" data-fc-kind="${kind}" data-fc-photo="${esc(pk)}" data-fc-role="${esc(roleLabel)}" aria-label="${esc(roleLabel)} ${esc(name)}, 배우 정보 보기">
+    const rk = roleKey || roleLabel; // 데이터 키는 castTable 의 원래 배역명 그대로
+    return `<button type="button" class="fc-gc${kind === "ensemble" ? " ens" : ""}" data-fc="${esc(name)}" data-fc-kind="${kind}" data-fc-photo="${esc(pk)}" data-fc-role="${esc(rk)}" aria-label="${esc(roleLabel)} ${esc(name)}, 배우 정보 보기">
       <span class="fc-grole">${esc(roleLabel)}</span>
       <span class="fc-gph"><img src="${esc(actorPhotoUrl(name, pk))}" alt="" decoding="async"></span>
       <span class="fc-gnm">${esc(name)}</span>
@@ -531,7 +538,8 @@
         return name ? fcRoleCardHtml(name, label, "ensemble") : fcEmptyCardHtml(label);
       }
       const name = castOf(it, no);
-      return name ? fcRoleCardHtml(name, it, "lead", rolePhotoKind(it, "lead")) : fcEmptyCardHtml(it);
+      const label = roleCardLabel(it);
+      return name ? fcRoleCardHtml(name, label, "lead", rolePhotoKind(it, "lead"), it) : fcEmptyCardHtml(label);
     }).join("");
     return `<div class="fc-grow cols-${row.cols}">${cards}</div>`;
   }
@@ -592,14 +600,15 @@
   function roleDisplayLabel(roleLabel) {
     const r = String(roleLabel || "").trim();
     if (!r) return "";
-    const cr = CFG.castRoles.find((x) => roleKey(x) === r || x.kr === r);
-    if (cr) return cr.kr;
+    const raw = Object.keys(ROLE_DISPLAY).find((k) => ROLE_DISPLAY[k] === r) || r;
+    const cr = CFG.castRoles.find((x) => roleKey(x) === raw || x.kr === raw);
+    if (cr) return roleDisplayText(cr.kr);
     for (const row of FC_GRID_ROWS) {
       if (row.type !== "ens") continue;
       const hit = row.items.find((it) => it[1] === r);
       if (hit) return "앙상블 · " + hit[0];
     }
-    return r;
+    return roleDisplayText(raw);
   }
   /* 배우 상세 창 : 이 배우가 출연하는 회차 목록 (주차별 · 회차 순 — 회차·날짜·요일·시간·배역) */
   function actorSchedHtml(faces) {
@@ -617,7 +626,7 @@
         return `<div class="srow${it.ens ? " ens" : ""}" data-sess="${s.no}" data-role="${esc(it.role)}">
           <span class="sno">${s.no}회</span>
           <span class="swhen"><b class="sdate ${fcDowClass(dow)}">${esc(mdOf(s.date))}${dow ? `(${esc(dow)})` : ""}</b><span class="stime">${esc(time)}</span></span>
-          <span class="srole">${esc(it.role)}</span>
+          <span class="srole">${esc(roleDisplayText(it.role))}</span>
         </div>`;
       }).join("");
       return `<section class="wkg" data-week="${esc(g.week)}"><div class="wk"><b>${esc(g.week)}</b>${w && w.range ? `<span>${esc(w.range)}</span>` : ""}</div><div class="srows">${rows}</div></section>`;
@@ -634,7 +643,7 @@
     const hasLeadPhotoRole = faces.some((f) => !f.ens && rolePhotoKind(f.role) === "lead");
     const wantEns = fromEns || fromPhoto === "ensemble" || !hasLeadPhotoRole;
     const avKind = (wantEns && actorPhotoRaw(name, "ensemble")) ? "ensemble" : (hasLead && actorPhotoRaw(name, "lead") ? "lead" : (actorPhotoRaw(name, "ensemble") ? "ensemble" : "lead"));
-    const roleLine = roleDisplayLabel(fromRole) || main.join(" · ") || "앙상블";
+    const roleLine = roleDisplayLabel(fromRole) || main.map(roleDisplayText).join(" · ") || "앙상블";
     const roleEns = roleLine.indexOf("앙상블") === 0;
     const hasPhoto = !!actorPhotoRaw(name, avKind);
     const ov = document.createElement("div"); ov.className = "fc-ov";

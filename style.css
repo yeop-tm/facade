@@ -464,6 +464,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
   background:#5f1a1f;border-right:1px solid rgba(255,255,255,.16)}
 #sec-cast .cb-table thead th.cb-hrole{font-size:11.5px;font-weight:800;letter-spacing:-.03em;line-height:1.12;white-space:normal;word-break:keep-all;padding:7px 1px}
 #sec-cast .cb-table.cb-sub thead th.cb-hrole{font-size:10px;letter-spacing:-.045em;padding:7px 0}
+#sec-cast .cb-table thead th.cb-hrole .cb-hnarrow{display:none}
 
 /* 본문 격자 — 깊은 다크 단색 2톤 + 얇은 균일 격자선 (그라데이션 0) */
 #sec-cast .cb-table tbody td{height:33px;line-height:1.1;text-align:center;vertical-align:middle;color:var(--cb-ink);background:#131318;border-bottom:1px solid var(--cb-grid-soft)}
@@ -501,6 +502,8 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
   #sec-cast .cb-table.cb-sub tbody td.cb-name{font-size:11.5px}
   #sec-cast .cb-table thead th.cb-hrole{font-size:11px}
   #sec-cast .cb-table.cb-sub thead th.cb-hrole{font-size:9.5px}
+  #sec-cast .cb-table.cb-sub thead th.cb-hrole .cb-hwide{display:none}
+  #sec-cast .cb-table.cb-sub thead th.cb-hrole .cb-hnarrow{display:inline}
 }
 @media (max-width:339px){
   #sec-cast .cb-table col.cb-col-date{width:27px}
