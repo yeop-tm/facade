@@ -489,7 +489,7 @@
       const dayHtml = days.map((d, i) => {
         const chips = d.items.map((s) => `<button type="button" class="fc-ep" data-fcsess="${s.no}" aria-pressed="${Number(s.no) === curNo}" aria-label="${s.no}회차 ${esc(dateLabel(s))} ${esc(s.part || "")} ${esc(s.time || "")}">${s.no}회</button>`).join("");
         const sep = i ? `<span class="fc-daysep" aria-hidden="true"></span>` : "";
-        const head = `<div class="fc-dayh"><span class="fc-dayh-d">${esc(mdOf(d.date))}</span>${d.dow ? `<span class="fc-dayh-w">${esc(d.dow)}</span>` : ""}</div>`;
+        const head = `<div class="fc-dayh"><span class="fc-dayh-d">${esc(mdOf(d.date))}${d.dow ? `(${esc(d.dow)})` : ""}</span></div>`;
         const aria = `${(w.label || "") + " "}${dateLabel(d.items[0])}${d.dow ? " " + d.dow + "요일" : ""} 회차 선택`;
         return `${sep}<div class="fc-day ${d.cls}">${head}<div class="fc-epgrid" style="grid-template-columns:repeat(${d.items.length},minmax(0,1fr))" role="group" aria-label="${esc(aria)}">${chips}</div></div>`;
       }).join("");
