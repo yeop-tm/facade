@@ -134,7 +134,7 @@
     <details class="card" open>
       <summary>② 공연 안내 · 시놉시스 <small>공연 소개 글 (여러 줄 직접 입력)</small></summary>
       <div class="body">
-        <div class="row top"><label>시놉시스</label><textarea data-bind="detail.synopsis" style="min-height:170px;font-family:inherit;font-size:13.5px;line-height:1.75" placeholder="공연 소개 글을 여러 줄로 적어 주세요. 빈 줄로 단락을 나눕니다."></textarea><div class="hint">줄바꿈은 그대로 보이고, 빈 줄로 단락을 나눕니다. 비워 두면 '시놉시스 준비 중입니다.'가 보입니다. 러닝타임·관람 연령·관람 전 안내는 페이지 기본 안내로 표시됩니다.</div></div>
+        <div class="row top"><label>시놉시스</label><textarea data-bind="detail.synopsis" style="min-height:170px;font-family:inherit;font-size:13.5px;line-height:1.75" placeholder="공연 소개 글을 여러 줄로 적어 주세요. 빈 줄로 단락을 나눕니다."></textarea><div class="hint">줄바꿈은 그대로 보이고, 빈 줄로 단락을 나눕니다. 비워 두면 '시놉시스 준비 중입니다.'가 보입니다. 관람 전 안내는 페이지 기본 안내로 표시되고, 러닝타임·티켓 비용은 상단 공연 정보 행에 표시됩니다.</div></div>
       </div>
     </details>
 
@@ -561,9 +561,9 @@
     rows.push(['상단 작은 문구','performance.eyebrow',cfg.performance.eyebrow||'','제목 위 영문/한글 문구']);
     rows.push(['부제','performance.byline',cfg.performance.byline||'','제목 아래 한 줄']);
     rows.push(['공연 기간','performance.period',rv('period'),'공연 정보 표의 기간']);
-    rows.push(['공연 시간','performance.hours',rv('hours'),'공연 정보 표의 시간']);
-    rows.push(['관람 연령','performance.age',rv('age'),'공연 정보 표의 연령']);
-    rows.push(['티켓 비용','performance.price',rv('price'),'상단 공연 정보 및 공연 안내 탭 티켓 비용 (재배포 없이 즉시 반영, 볼드·줄바꿈 가능)']);
+    rows.push(['공연 시간','performance.hours',rv('hours'),'공연 정보 표의 시간 (볼드·줄바꿈 가능)']);
+    rows.push(['러닝타임','performance.runtime',rv('runtime'),'상단 공연 정보 러닝타임 (재배포 없이 즉시 반영, 볼드·줄바꿈 가능)']);
+    rows.push(['티켓 비용','performance.price',rv('price'),'상단 공연 정보 티켓 비용 (재배포 없이 즉시 반영, 볼드·줄바꿈 가능)']);
     rows.push(['공연 장소','performance.venue',rv('venue'),'공연 정보 표의 장소']);
     rows.push(['안내 배너','performance.notice',cfg.performance.notice||'','노란 안내 배너 (HTML 가능)']);
     rows.push(['포스터 이미지','hero.poster',(cfg.hero.slides[0]||{}).src||'','첫 번째 상단 이미지 경로/URL']);
