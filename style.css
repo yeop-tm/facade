@@ -72,6 +72,9 @@ img{max-width:100%;display:block}
 .ab{display:flex;flex-direction:column;gap:12px}
 .ab-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .ab-fact{display:flex;flex-direction:column;gap:2px;min-width:0;padding:14px 14px 12px;border-radius:12px;background:linear-gradient(160deg,#1c1c23,#15151a);border:1px solid rgba(224,190,108,.22)}
+.ab-facts .ab-fact:first-child{grid-column:1 / -1}
+.ab-fact-price{border-color:rgba(224,190,108,.42)}
+.ab-fact-price .ab-v{color:var(--gold-hi)}
 .ab-k{font-family:"Cinzel","Times New Roman",serif;font-size:.62rem;letter-spacing:.22em;font-weight:700;color:var(--gold)}
 .ab-v{font-size:1.02rem;font-weight:800;color:var(--ink);line-height:1.35;letter-spacing:-.01em;word-break:keep-all}
 .ab-lbl{font-size:.76rem;color:var(--muted);font-weight:600}

@@ -44,7 +44,7 @@ window.SITE_CONFIG = {
       1684
     ]
   },
-  /* ── ③ 공연 개요 (제목·기간·시간·연령·안내 배너) ── */
+  /* ── ③ 공연 개요 (제목·기간·시간·연령·티켓 비용·안내 배너) ── */
   "performance":   {
     "eyebrow": "2027 초청 공연 presents",
     "title": "뮤지컬 ⟨FACADE⟩",
@@ -64,6 +64,11 @@ window.SITE_CONFIG = {
         "key": "age",
         "label": "관람 연령",
         "value": "15세 이상 관람가"
+      },
+      {
+        "key": "price",
+        "label": "티켓 비용",
+        "value": "무료"
       }
     ],
     "notice": "본 예매 페이지는 <b>초청 관객 전용</b>입니다."

@@ -300,6 +300,7 @@
     const rowVal = (k) => { const r = rows.find((x) => x.key === k); return r ? r.value : ""; };
     const runtime = String(d.runtime || "약 150분 (인터미션 10분 포함)");
     const age = rowVal("age") || "15세 이상 관람가";
+    const price = rowVal("price") || "무료";
     const synopsis = String(d.synopsis || "").replace(/\r\n?/g, "\n").replace(/\\n/g, "\n").trim();
     const synHtml = synopsis
       ? synopsis.split(/\n{2,}/).map((p) => `<p>${richText(p)}</p>`).join("")
@@ -313,6 +314,7 @@
       <div class="ab-facts">
         <div class="ab-fact"><span class="ab-k">RUNNING TIME</span><span class="ab-v">${richText(runtime)}</span><span class="ab-lbl">러닝타임</span></div>
         <div class="ab-fact"><span class="ab-k">AGE LIMIT</span><span class="ab-v">${richText(age)}</span><span class="ab-lbl">관람 연령</span></div>
+        <div class="ab-fact ab-fact-price"><span class="ab-k">TICKET PRICE</span><span class="ab-v">${richText(price)}</span><span class="ab-lbl">티켓 비용</span></div>
       </div>
       <section class="ab-card ab-dark">
         <p class="ab-eyebrow">SYNOPSIS</p>
@@ -1168,6 +1170,7 @@
     if (map["performance.notice"]) CFG.performance.notice = map["performance.notice"];
     setRow("period", map["performance.period"]); setRow("hours", map["performance.hours"]);
     setRow("age", map["performance.age"]); setRow("venue", map["performance.venue"]);
+    setRow("price", map["performance.price"]);
     const setSlide = (i, v) => { if (!v) return; if (CFG.hero.slides[i]) CFG.hero.slides[i].src = v; else CFG.hero.slides.push({ src: v, alt: "" }); };
     setSlide(0, map["hero.poster"]); setSlide(1, map["hero.group"]);
     if (map["hero.shareImage"]) CFG.hero.shareImage = map["hero.shareImage"];
