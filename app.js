@@ -303,60 +303,55 @@
     buildFullcast();
   }
 
-  /* ---------------- 캐스팅 보드 : 12회차 가로 스크롤 캐스팅 매트릭스 ---------------- */
-  // 가로축(열) 배역 순서 — 셀 배우 이름은 content.js 의 castTable 에서 회차별로 그대로 읽어옵니다.
+  /* ---------------- 캐스팅 보드 : 6회차씩 2표 — 가로=회차, 세로=배역 (가로 스크롤 없음) ---------------- */
+  // 세로(행) 배역 순서 — 셀 배우 이름은 content.js 의 castTable 에서 회차별로 그대로 읽어옵니다.
   const CAST_MATRIX_ROLES = ["지킬", "엠마", "루시", "어터슨", "댄버스", "스트라이드", "주교", "글로솝", "아치발드", "비콘스필드", "새비지"];
-  const CAST_MATRIX_LEAD = ["지킬", "엠마", "루시", "어터슨", "댄버스"];
+  const CAST_MATRIX_LEAD = ["지킬", "엠마", "루시"];
+  const cbDayClass = (dow) => (dow === "토" ? "sat" : dow === "일" ? "sun" : "day");
 
-  // 2주차 첫 회차(7회차) — 6회차(1주차)와 7회차(2주차) 사이에 구분선을 넣는다
-  function matrixBreakNo() {
-    const w2 = CFG.weeks[1]; if (!w2 || !CFG.sessions.length) return null;
-    const first = CFG.sessions.find((s) => s.week === w2.id);
-    if (!first || Number(first.no) <= Number(CFG.sessions[0].no)) return null;
-    return Number(first.no);
+  function castWeekTableHtml(week, list) {
+    if (!list.length) return "";
+    // 날짜(토/일)별 묶음 — 그룹 헤더(colspan)와 토/일 경계 구분선 계산
+    const days = [];
+    list.forEach((s) => {
+      const last = days[days.length - 1];
+      if (last && last.date === s.date) last.items.push(s);
+      else days.push({ date: s.date, items: [s] });
+    });
+    const firstS = list[0], lastS = list[list.length - 1];
+    const range = `${dateLabel(firstS)}~${dateLabel(lastS)}`;
+    const sRange = week.sessionRange || `${firstS.no}~${lastS.no}회`;
+    const wkLabel = week.label || "";
+    const isSep = (i) => i > 0 && list[i].date !== list[i - 1].date;
+
+    const dayHead = days.map((d, i) => `<th scope="colgroup" colspan="${d.items.length}" class="cb-day ${cbDayClass(d.items[0].dow)}${i > 0 ? " cb-sep" : ""}">${esc(dateLabel(d.items[0]))}</th>`).join("");
+    const sessHead = list.map((s, i) => `<th scope="col" class="cb-sess${isSep(i) ? " cb-sep" : ""}${s.closed ? " cb-closed" : ""}" aria-label="${esc(s.no)}회 ${esc(s.part || "")} ${esc(s.time || "")}"><span class="cb-sno"><i>${esc(s.no)}</i>회</span><span class="cb-stime">${esc(s.time || "")}</span></th>`).join("");
+    const body = CAST_MATRIX_ROLES.map((r, ri) => {
+      const cells = list.map((s, i) => {
+        const name = castOf(r, Number(s.no));
+        const cls = [isSep(i) ? "cb-sep" : "", s.closed ? "cb-closed" : ""].filter(Boolean).join(" ");
+        return `<td${cls ? ` class="${cls}"` : ""}>${name ? esc(name) : `<span class="cb-none">—</span>`}</td>`;
+      }).join("");
+      const rowCls = ["cb-row", CAST_MATRIX_LEAD.indexOf(r) >= 0 ? "is-lead" : "", ri === CAST_MATRIX_LEAD.length - 1 ? "lead-end" : ""].filter(Boolean).join(" ");
+      return `<tr class="${rowCls}"><th scope="row" class="cb-role">${esc(r)}</th>${cells}</tr>`;
+    }).join("");
+    return `<section class="cb-week" aria-label="${esc(wkLabel)} 캐스팅 보드">
+      <div class="cb-frame">
+        <header class="cb-cap"><span class="cb-cap-t"><b>${esc(wkLabel)}</b><span class="cb-cap-date">${esc(range)}</span></span><span class="cb-cap-rng">${esc(sRange)}</span></header>
+        <table class="cb-table">
+          <caption class="hp">${esc(wkLabel)} 캐스팅 보드 — 가로 회차, 세로 배역</caption>
+          <colgroup><col class="cb-col-role" />${list.map(() => "<col />").join("")}</colgroup>
+          <thead><tr><th scope="col" class="cb-roleh" rowspan="2">배역</th>${dayHead}</tr><tr>${sessHead}</tr></thead>
+          <tbody>${body}</tbody>
+        </table>
+      </div>
+    </section>`;
   }
 
   function castMatrixHtml() {
-    const breakNo = matrixBreakNo();
-    const head = `<tr><th scope="col" class="cbm-corner">회차</th>${CAST_MATRIX_ROLES.map((r) => `<th scope="col" class="cbm-col${CAST_MATRIX_LEAD.indexOf(r) >= 0 ? " lead" : ""}"><span class="cbm-role">${esc(r)}</span></th>`).join("")}</tr>`;
-    const body = CFG.sessions.map((s) => {
-      const no = Number(s.no);
-      const cells = CAST_MATRIX_ROLES.map((r) => {
-        const name = castOf(r, no);
-        return name ? `<td><span class="cbm-name">${esc(name)}</span></td>` : `<td class="cbm-none">—</td>`;
-      }).join("");
-      const cls = ["cbm-row", breakNo === no ? "cbm-break" : "", s.closed ? "cbm-closed" : ""].filter(Boolean).join(" ");
-      return `<tr class="${cls}"><th scope="row" class="cbm-rowh"><span class="cbm-sess"><span class="cbm-no">${esc(s.no)}회</span> ${esc(s.part || "")}</span><span class="cbm-date">${esc(dateLabel(s))} ${esc(s.time || "")}</span></th>${cells}</tr>`;
-    }).join("");
-    return `<div class="cbm" id="castMatrix">
-      <div class="cbm-frame">
-        <div class="cbm-scroll" tabindex="0" role="region" aria-label="12회차 캐스팅 보드 — 좌우로 스크롤할 수 있습니다">
-          <table class="cbm-table">
-            <caption class="hp">12회차 캐스팅 보드</caption>
-            <thead>${head}</thead>
-            <tbody>${body}</tbody>
-          </table>
-        </div>
-        <span class="cbm-fade" aria-hidden="true"></span>
-      </div>
-      <p class="cbm-hint">좌우로 밀어서 전체 배역 보기 <span class="cbm-arrow" aria-hidden="true">→</span></p>
-    </div>`;
-  }
-
-  function bindCastMatrix(host) {
-    const sc = host.querySelector(".cbm-scroll"), box = host.querySelector(".cbm");
-    if (!sc || !box) return;
-    const upd = () => {
-      const max = Math.max(0, sc.scrollWidth - sc.clientWidth);
-      box.classList.toggle("at-start", sc.scrollLeft <= 2);
-      box.classList.toggle("at-end", max <= 2 || sc.scrollLeft >= max - 2);
-      box.classList.toggle("is-scrollable", max > 2);
-    };
-    sc.addEventListener("scroll", upd, { passive: true });
-    if (host._cbmUpd) window.removeEventListener("resize", host._cbmUpd);
-    host._cbmUpd = upd;
-    window.addEventListener("resize", upd, { passive: true });
-    upd();
+    const weeks = CFG.weeks.length ? CFG.weeks : [{ id: "", label: "" }];
+    const parts = weeks.map((w) => castWeekTableHtml(w, CFG.sessions.filter((s) => !w.id || s.week === w.id))).join("");
+    return `<div class="cb" id="castMatrix">${parts}</div>`;
   }
 
   function renderCastPane() {
@@ -366,7 +361,6 @@
       return;
     }
     host.innerHTML = castMatrixHtml();
-    bindCastMatrix(host);
   }
 
   /* ---------------- 상세 캐스팅 (검은 무대 블록) — 한 회차씩, 6줄 그리드 ---------------- */
