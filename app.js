@@ -732,6 +732,14 @@
     try { history.pushState({ b: 1 }, ""); _bkHist = true; window.addEventListener("popstate", onBookPop); } catch (_) {}
     setupDialog(sheet, "예매하기", () => closeBooking());
     renderStep(1);
+    /* 상세 캐스팅에서 넘어온 회차가 모달 아래쪽(2주차 등)에 있어도 바로 보이도록 선택한 회차 카드를 화면 안으로 스크롤한다 */
+    if (state.sessionNo) {
+      requestAnimationFrame(() => {
+        if (!sheet) return;
+        const on = sheet.querySelector(".sesspick.on");
+        if (on) { try { on.scrollIntoView({ block: "nearest" }); } catch (_) {} }
+      });
+    }
   }
   function destroyBooking() {
     if (!sheet) return;
@@ -1084,7 +1092,11 @@
     if (b.enabled) {
       openBtn.textContent = b.openLabel || "예매하기";
       openBtn.disabled = false; openBtn.removeAttribute("aria-disabled");
-      openBtn.onclick = () => openBooking();
+      /* 지금 상세 캐스팅(#sec-fullcast)에서 보고 있는 회차를 예매 모달의 주차·회차에 미리 선택해 연다 */
+      openBtn.onclick = () => {
+        const cur = fcCurSession();
+        openBooking(cur ? { week: cur.week, sessionNo: Number(cur.no) } : null);
+      };
     } else {
       openBtn.textContent = b.closedLabel || "예매 마감";
       openBtn.disabled = true; openBtn.setAttribute("aria-disabled", "true"); openBtn.onclick = null;
