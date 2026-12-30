@@ -347,7 +347,8 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .fc-list{padding:18px 14px 10px}
 .fc-grow{display:grid;gap:7px;margin-bottom:14px}
 .fc-grow:last-child{margin-bottom:6px}
-.fc-grow.cols-2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:236px;margin-left:auto;margin-right:auto}
+/* 2열 조연 rows — 3열 주연 카드 폭의 87%: 3열 카드=(100%-14px)/3, 그 0.87≈(100%-14px)*.29, 가운데 정렬 */
+.fc-grow.cols-2{grid-template-columns:repeat(2,calc((100% - 14px) * .29));justify-content:center}
 .fc-grow.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fc-grow.cols-4{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .fc-grow .fc-gc{display:flex;flex-direction:column;align-items:stretch;width:100%;min-width:0;padding:4px 4px 6px;border-radius:11px;background:var(--fc-stage2);border:1px solid var(--fc-line);overflow:hidden;transition:border-color .25s var(--fc-ease),transform .2s var(--fc-ease)}
