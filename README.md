@@ -19,7 +19,7 @@ ticket-site/
 ├─ content.js  ★          모든 글씨·이미지 경로·회차 12개·캐스팅·예매 설정 (여기만 고치면 됨)
 ├─ editor.html            간편 편집기 (미리보기 + content.js 다운로드 + 시트용 TSV 복사)
 ├─ images/                이미지 — 포스터·배우 사진은 실제 이미지, 나머지는 자리 표시 SVG
-│   ├─ poster.jpg  group.svg  share.svg  info.svg  favicon.svg
+│   ├─ poster.jpg  poster-2.jpg  poster-3.jpg  share.svg  info.svg  favicon.svg
 │   ├─ actors/             배우 프로필 사진 (lead/ 주연·조연, ensemble/ 앙상블)
 │   └─ cast/               캐스팅 보드 4장(board-0123/0124/0130/0131.svg)
 ├─ apps-script/
@@ -58,14 +58,14 @@ ticket-site/
 | 영역 | 바꿀 수 있는 것 |
 |---|---|
 | `site` | 탭 제목, 공유 제목·설명, 카카오 JS 키(선택) |
-| `hero` | 상단 포스터·단체사진 슬라이드 목록/순서, 비율(`size`), 공유 썸네일 |
-| `performance` | 작은 문구(eyebrow), 공연명, 부제, 공연 기간·시간·연령·장소 줄, 노란 안내 배너 |
+| `hero` | 상단 포스터 슬라이드 목록/순서(포스터 3장), 비율(`size`), 공유 썸네일 |
+| `performance` | 작은 문구(eyebrow), 공연명, 부제, 공연 기간·시간·연령 줄, 노란 안내 배너 |
 | `noticeHtml` / `notesHtml` | 공지사항 / 유의사항 ( `<ul class="blt"><li>…</li></ul>` ) |
-| `detail` | 공연 안내 탭 이미지 목록(`images`)과 비율(`size`) |
+| `detail` | 공연 안내의 `synopsis`(여러 줄 시놉시스 텍스트) · `images`(추가 이미지, 보통 비움) · `size` |
 | `weeks` | 주차 구분 (1주차 1/23~24 · 1~6회 / 2주차 1/30~31 · 7~12회) |
 | `sessions` | **회차 12개** — `no`(회차번호) · `week`(주차 id) · `date` · `dow` · `part`(오전/오후/저녁) · `time`(시각) · `closed`(마감) |
 | `cardCastRoles` | 회차 카드에 한 줄로 보여줄 주요 캐스팅 배역 (`["지킬","루시","엠마"]`) |
-| `castBoards` | 캐스팅 탭의 날짜별 캐스팅 보드 이미지 (`date`, `src`, `full`, `label`) |
+| `castBoards` | 페이지 맨 아래 캐스팅(보드) 탭의 날짜별 캐스팅 보드 이미지 (`date`, `src`, `full`, `label`) |
 | `castRoles` | 상세 캐스팅 배역 순서/영문명/구분(`lead`/`rot`/`single`), `key`는 배정표 행 이름 |
 | `castTable` | 배역별 회차 캐스팅표 — **12칸 = 1~12회차 순서** |
 | `ensemble` | 앙상블 배정표 — 상세 캐스팅의 앙상블 카드·배우 상세 창에 표시 |
@@ -75,9 +75,10 @@ ticket-site/
 > ⚠️ 큰따옴표(`"`) 안의 내용만 바꾸세요. 쉼표·따옴표를 하나라도 빠뜨리면 페이지가 열리지 않습니다. 고친 뒤에는 꼭 브라우저에서 새로고침해 확인하고, 가능하면 `editor.html`로 다시 저장하세요.
 
 ### 이미지 교체
-1. 실제 포스터·단체사진·공연 안내 이미지·캐스팅 보드·배우 사진을 `images/`(배우 사진은 `images/actors/lead`·`images/actors/ensemble`, 보드는 `images/cast/`)에 넣습니다.
-   - 권장 형식: 포스터는 세로 비율(예: 1200×1697), 공연 안내는 세로로 긴 이미지(예: 1200×3500), 배우 사진은 세로 3:4.
-2. `content.js`의 경로를 바꿉니다. 예: `"images/group.svg"` → `"images/group.jpg"`
+1. 실제 포스터·캐스팅 보드·배우 사진을 `images/`(배우 사진은 `images/actors/lead`·`images/actors/ensemble`, 보드는 `images/cast/`)에 넣습니다.
+   - 권장 형식: 포스터는 세로 비율(예: 1190×1684 — `poster.jpg`·`poster-2.jpg`·`poster-3.jpg`), 배우 사진은 세로 3:4.
+   - 공연 안내는 이미지 대신 텍스트 카드로 나오며, 공연 소개 글은 `detail.synopsis`(편집기 ②번)에 직접 적습니다. 이미지를 덧붙이려면 `detail.images`에 넣습니다.
+2. `content.js`의 경로를 바꿉니다. 예: `"images/poster-2.jpg"` → `"images/새포스터.jpg"`
    - 포스터 비율이 다르면 `hero.size`도 바꿔 주세요(첫 이미지의 가로×세로 px).
    - 공연 안내 이미지가 여러 장이면 `detail.images`에 `{ "src": "…", "alt": "…" }`를 여러 개 넣으면 순서대로 표시됩니다.
    - 배우 사진은 `actorPhotos.lead[이름]`(주연·조연 카드)과 `actorPhotos.ensemble[이름]`(앙상블 카드·배우 상세)의 경로를 각각 바꿉니다. (없는 이름은 이니셜 자리 이미지가 자동으로 나옵니다.)
@@ -122,7 +123,7 @@ ticket-site/
 - **내역 확인**: 이름 + 휴대폰(`010-XXXX-XXXX`)으로 `GET ?action=lookup` → 등록된 예매 목록 표시.
 - **회차 상태 표시**: 회차 카드에 `sessions[].closed` 값에 따라 **`예매 가능` / `마감`**만 표시합니다. (`closed = true`면 `마감`) 정원·잔여석은 관리하지 않습니다.
 - **시트의 문구_이미지설정 반영(선택)**: `?action=config`가 `키 → 현재값`을 읽어 아래 키를 페이지에 덮어씁니다. (`scriptUrl`이 연결돼 있을 때만)
-  `performance.title / eyebrow / byline / notice / period / hours / age / venue`, `hero.poster / group / shareImage`, `detail.image1`, `site.shareTitle / shareDescription`, `booking.enabled / openLabel / closedLabel / manageLabel`
+  `performance.title / eyebrow / byline / notice / period / hours / age`, `hero.poster / group / shareImage`, `detail.image1`, `site.shareTitle / shareDescription`, `booking.enabled / openLabel / closedLabel / manageLabel`
   ※ `booking.enabled`에 `false`를 넣으면 하단 버튼이 `예매 마감`으로 바뀝니다.
 - **예매 전부 마감하려면**: `content.js`의 `booking.enabled`를 `false`로 바꾸거나, 시트 `문구_이미지설정`의 `booking.enabled`를 `false`로. (특정 회차만 마감하려면 `sessions[].closed: true`.)
 - **코드를 고친 뒤에는** Apps Script에서 **배포 → 배포 관리 → 수정(연필) → 버전: 새 버전 → 배포**를 하면 같은 URL로 반영됩니다.
@@ -153,8 +154,10 @@ ticket-site/
 ## 6. 12회차 UI 메모 (twofold-ticket.kr 대비 달라진 점)
 
 - 상단 공연 정보: **`2027. 1. 23(토)~24(일) · 1. 30(토)~31(일) (총 12회차)`**, 시간 `토·일 각 3회 | 오전 11:00 / 오후 14:30 / 저녁 18:00` — 시각은 `content.js`에서 자유롭게 바꿀 수 있는 자리 표시 값입니다.
-- **캐스팅 탭**: `1주차(1/23~24 · 1~6회) / 2주차(1/30~31 · 7~12회)` 전환 → 날짜 탭(`1/23(토)` `1/24(일)` …) → 그날의 **3회차 카드**(회차번호·구분·시각·주요 캐스팅 한 줄) → 날짜별 **캐스팅 보드**(크게보기: 핀치줌·더블탭·드래그·휠).
-- **상세 캐스팅 탭**: 통계 `27 배우 · 2 주차 · 12 회차`, 필터 `전체 / 1주차 1~6회 / 2주차 7~12회`. 배역별 카드에 배우 이름과 담당 회차가 **`1/24(일) 오전 (4회)`** 처럼 표시되고, 필터를 고르면 그 주차 회차만 보입니다. 카드를 누르면 배우 상세 창(주차별 배역 + 앙상블). 주연·조연 카드는 `actorPhotos.lead`, 아래 **앙상블** 카드와 상세 창의 앙상블 행은 `actorPhotos.ensemble` 사진을 씁니다.
+- **탭 순서**: `공지사항 → 공연 안내 → 상세 캐스팅 → 유의사항 → 캐스팅` — **캐스팅(보드) 섹션이 페이지 맨 아래**의 검정(다크) 밴드로 들어갑니다.
+- **공연 안내 탭**: 러닝타임·관람 연령 카드 + **공연 소개(시놉시스)** 다크 카드(`detail.synopsis`를 여러 줄 그대로 표시, 비면 `시놉시스 준비 중입니다.`) + **관람 전 안내** 베이지 카드. (제작진 항목 없음)
+- **캐스팅(보드) 탭**: `1주차(1/23~24 · 1~6회) / 2주차(1/30~31 · 7~12회)` 전환 → 날짜 탭(`1/23(토)` `1/24(일)` …) → 그날의 **3회차 카드**(회차번호·구분·시각·주요 캐스팅 한 줄) → 날짜별 **캐스팅 보드**(크게보기: 핀치줌·더블탭·드래그·휠). 다크 톤에 레드·골드 액센트.
+- **상세 캐스팅 탭**: 통계 `27 배우 · 2 주차 · 12 회차`, 필터 `전체 / 1주차 1~6회 / 2주차 7~12회` + 그 아래 **회차 칩(1회차~12회차)**. 필터를 고르면 **해당하지 않는 배우 카드·빈 배역 블록·앙상블 그룹은 흐리게 남기지 않고 아예 숨겨서**, 선택한 주차/회차에 서는 배우만 보입니다. 배역별 카드에 배우 이름과 담당 회차가 **`1/24(일) 오전 (4회)`** 처럼 표시됩니다. 카드를 누르면 배우 상세 창(주차별 배역 + 앙상블). 주연·조연 카드는 `actorPhotos.lead`, 아래 **앙상블** 카드와 상세 창의 앙상블 행은 `actorPhotos.ensemble` 사진을 씁니다.
 - **예매 시트**: ① 주차 선택(1주차/2주차 카드) → ② 그 주차 6회차 카드(회차번호·구분·시각·주요 캐스팅·예매 가능/마감) → ③ 인원 → ④ 예매자 정보(초대 배우·이름·전화·요청사항·동의) → 완료. 잘못된 회차 선택을 줄이는 구조입니다.
 - **하단 고정 바**: 처음엔 접혀 있다가 스크롤하면 올라오며 `예매 내역 확인 / 예매하기`(마감 시 `예매 마감`).
 - **공지·유의사항·공유·예매 내역 확인**은 원본 사이트와 같은 흐름·문법을 유지했습니다.
@@ -165,7 +168,7 @@ ticket-site/
 
 - **캐스팅**(`castTable`, `ensemble`)은 **`지킬 타임테이블` 시트의 `타임테이블` 탭**을 기준으로 옮겼습니다. 시트에 `뉴페이스`(미정)로 적힌 **아치발드**는 이름을 `뉴페이스`로 올렸고(사진 없음 → 이니셜 자리 이미지), **비콘스필드 부인**은 12회차 모두 비어 있어 배역 목록에서 뺐습니다.
 - **회차 시각**(11:00 / 14:30 / 18:00)은 자리 표시 값입니다. 실제 공연 시각에 맞게 `content.js`(그리고 `Code.gs`의 `SESSIONS`)를 고치세요.
-- **이미지**: 상단 포스터는 실제 포스터(`images/poster.jpg`), 배우 프로필은 실제 사진(`images/actors/lead`·`images/actors/ensemble`, 긴 변 900px JPEG)입니다. 단체사진·공연 안내·캐스팅 보드는 자리 표시 SVG입니다.
+- **이미지**: 상단 포스터는 실제 포스터 3장(`images/poster.jpg`·`poster-2.jpg`·`poster-3.jpg`), 배우 프로필은 실제 사진(`images/actors/lead`·`images/actors/ensemble`, 긴 변 900px JPEG)입니다. 공연 안내는 텍스트 카드(`detail.synopsis`), 캐스팅 보드는 자리 표시 SVG입니다.
 - 예매자 이름·연락처는 예매·안내 목적에만 쓰고 공연 종료 후 파기하세요. (개인정보 안내 문구는 `booking.privacyNote`)
 
 ---

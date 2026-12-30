@@ -93,8 +93,15 @@
       </div>
     </details>
 
+    <details class="card" open>
+      <summary>② 공연 안내 · 시놉시스 <small>공연 소개 글 (여러 줄 직접 입력)</small></summary>
+      <div class="body">
+        <div class="row top"><label>시놉시스</label><textarea data-bind="detail.synopsis" style="min-height:170px;font-family:inherit;font-size:13.5px;line-height:1.75" placeholder="공연 소개 글을 여러 줄로 적어 주세요. 빈 줄로 단락을 나눕니다."></textarea><div class="hint">줄바꿈은 그대로 보이고, 빈 줄로 단락을 나눕니다. 비워 두면 '시놉시스 준비 중입니다.'가 보입니다. 러닝타임·관람 연령·관람 전 안내는 페이지 기본 안내로 표시됩니다.</div></div>
+      </div>
+    </details>
+
     <details class="card">
-      <summary>② 공지사항 · 유의사항 <small>HTML 목록 (&lt;li&gt; 한 줄이 항목 하나)</small></summary>
+      <summary>③ 공지사항 · 유의사항 <small>HTML 목록 (&lt;li&gt; 한 줄이 항목 하나)</small></summary>
       <div class="body">
         <div class="row top"><label>공지사항 탭</label><textarea data-bind="noticeHtml"></textarea></div>
         <div class="row top"><label>유의사항 탭</label><textarea data-bind="notesHtml"></textarea></div>
@@ -103,7 +110,7 @@
     </details>
 
     <details class="card">
-      <summary>③ 이미지 <small>포스터 · 단체사진 · 공연 안내 · 캐스팅 보드</small></summary>
+      <summary>④ 이미지 <small>포스터 슬라이드 · 공연 안내 추가 이미지 · 캐스팅 보드</small></summary>
       <div class="body">
         <div class="row"><label>상단 이미지 비율</label><div class="inline"><input type="number" data-size="hero.0" style="width:90px" /> × <input type="number" data-size="hero.1" style="width:90px" /> px<div class="hint">첫 이미지의 가로×세로</div></div></div>
         <div id="heroSlides"></div>
@@ -111,7 +118,8 @@
         <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
         <div class="row"><label>공유(썸네일) 이미지</label><div class="imgrow2"><input type="text" data-bind="hero.shareImage" /><input type="file" accept="image/*" data-upload="hero.shareImage" /><img class="swatch" data-preview="hero.shareImage" alt="" /></div></div>
         <hr style="border:0;border-top:1px solid var(--line);margin:14px 0" />
-        <div class="row"><label>공연 안내 이미지</label></div>
+        <div class="row"><label>공연 안내 추가 이미지 <small style="font-weight:500;color:var(--muted)">선택</small></label></div>
+        <div class="hint" style="margin:-6px 0 6px">텍스트 안내 아래에 덧붙여 보여줄 이미지 (없어도 됩니다)</div>
         <div id="detailImages"></div>
         <button class="btn mini" id="addDetail">+ 공연 안내 이미지 추가</button>
         <div class="row"><label>공연 안내 비율</label><div class="inline"><input type="number" data-size="detail.0" style="width:90px" /> × <input type="number" data-size="detail.1" style="width:90px" /> px</div></div>
@@ -122,7 +130,7 @@
     </details>
 
     <details class="card">
-      <summary>④ 회차 12개 <small>날짜 · 시간 · 주차 · 마감</small></summary>
+      <summary>⑤ 회차 12개 <small>날짜 · 시간 · 주차 · 마감</small></summary>
       <div class="body">
         <div id="weeksBox"></div>
         <div class="scrollx"><table class="t" id="sessTbl"></table></div>
@@ -131,7 +139,7 @@
     </details>
 
     <details class="card">
-      <summary>⑤ 캐스팅 <small>배역 · 12회차 배정표 · 배우 사진</small></summary>
+      <summary>⑥ 캐스팅 <small>배역 · 12회차 배정표 · 배우 사진</small></summary>
       <div class="body">
         <div class="row"><label>회차 카드 주요 배역</label><input type="text" data-bind="cardCastRoles" data-list="1" /><div class="hint">쉼표(,)로 구분 — 예: 지킬, 루시, 엠마</div></div>
         <div class="hint" style="margin-top:8px"><b>배역 목록</b> (tier: lead 주연 / rot 교대 / single 고정 · key 는 아래 배정표의 행 이름)</div>
@@ -147,7 +155,7 @@
     </details>
 
     <details class="card">
-      <summary>⑥ 예매 설정 <small>버튼 문구 · Apps Script URL · 데모 모드</small></summary>
+      <summary>⑦ 예매 설정 <small>버튼 문구 · Apps Script URL · 데모 모드</small></summary>
       <div class="body">
         <div class="row"><label>예매 받기</label><label class="check"><input type="checkbox" data-bind="booking.enabled" data-type="bool" /> 켜짐 (끄면 하단 버튼이 '예매 마감'으로 바뀝니다)</label></div>
         <div class="row"><label>예매 버튼 문구</label><input type="text" data-bind="booking.openLabel" /></div>
@@ -479,7 +487,7 @@
      반드시 editor.html 에서 내려받거나 브라우저에서 새로고침해 확인하세요.
    ===================================================================== */
 `;
-  const COMMENTS={site:'① 사이트 제목·공유 문구',hero:'② 상단 포스터/단체사진 슬라이드',performance:'③ 공연 개요 (제목·기간·시간·연령·장소·안내 배너)',noticeHtml:'④ 공지사항 탭 내용 (HTML)',notesHtml:'⑤ 유의사항 탭 내용 (HTML)',detail:'⑥ 공연 안내 탭 이미지 목록',weeks:'⑦ 주차 구분 (1주차 1~6회 / 2주차 7~12회)',sessions:'⑧ 회차 12개 — no·week·date·dow·part·time·closed',cardCastRoles:'⑨ 회차 카드에 한 줄로 보여줄 주요 캐스팅 배역',castBoards:'⑩ 캐스팅 탭의 날짜별 캐스팅 보드 이미지',castRoles:'⑪ 상세 캐스팅 배역 순서 — tier: lead / rot / single (key 는 castTable 행 이름)',castTable:'⑫ 배역별 회차 캐스팅표 — 배열의 12칸이 1~12회차 순서',ensemble:'⑬ 앙상블 배정표 — 배열의 12칸이 1~12회차 순서',actorPhotos:'⑭ 배우 사진 — lead(주연·조연 카드) / ensemble(앙상블 카드·상세) 각각 배우 이름: 이미지 경로',booking:'⑮ 예매 설정 — scriptUrl 에 Apps Script 웹앱 URL을 붙여넣으면 실제 접수'};
+  const COMMENTS={site:'① 사이트 제목·공유 문구',hero:'② 상단 포스터/단체사진 슬라이드',performance:'③ 공연 개요 (제목·기간·시간·연령·장소·안내 배너)',noticeHtml:'④ 공지사항 탭 내용 (HTML)',notesHtml:'⑤ 유의사항 탭 내용 (HTML)',detail:'⑥ 공연 안내 — 시놉시스(여러 줄 텍스트) · 추가 이미지 목록',weeks:'⑦ 주차 구분 (1주차 1~6회 / 2주차 7~12회)',sessions:'⑧ 회차 12개 — no·week·date·dow·part·time·closed',cardCastRoles:'⑨ 회차 카드에 한 줄로 보여줄 주요 캐스팅 배역',castBoards:'⑩ 캐스팅 탭의 날짜별 캐스팅 보드 이미지',castRoles:'⑪ 상세 캐스팅 배역 순서 — tier: lead / rot / single (key 는 castTable 행 이름)',castTable:'⑫ 배역별 회차 캐스팅표 — 배열의 12칸이 1~12회차 순서',ensemble:'⑬ 앙상블 배정표 — 배열의 12칸이 1~12회차 순서',actorPhotos:'⑭ 배우 사진 — lead(주연·조연 카드) / ensemble(앙상블 카드·상세) 각각 배우 이름: 이미지 경로',booking:'⑮ 예매 설정 — scriptUrl 에 Apps Script 웹앱 URL을 붙여넣으면 실제 접수'};
   function buildContentJs(c){
     const keys=Object.keys(c); let out=HEADER+'window.SITE_CONFIG = {\n';
     keys.forEach((k,i)=>{
@@ -509,7 +517,8 @@
     rows.push(['공연 장소','performance.venue',rv('venue'),'공연 정보 표의 장소']);
     rows.push(['안내 배너','performance.notice',cfg.performance.notice||'','노란 안내 배너 (HTML 가능)']);
     rows.push(['포스터 이미지','hero.poster',(cfg.hero.slides[0]||{}).src||'','첫 번째 상단 이미지 경로/URL']);
-    rows.push(['단체 사진','hero.group',(cfg.hero.slides[1]||{}).src||'','두 번째 상단 이미지 경로/URL']);
+    rows.push(['포스터 2 (두 번째 슬라이드)','hero.group',(cfg.hero.slides[1]||{}).src||'','두 번째 상단 이미지 경로/URL']);
+    rows.push(['포스터 3 (세 번째 슬라이드)','hero.slide3',(cfg.hero.slides[2]||{}).src||'','세 번째 상단 이미지 경로/URL (참고용)']);
     rows.push(['공유 이미지','hero.shareImage',cfg.hero.shareImage||'','링크 공유 썸네일']);
     rows.push(['공연 안내 이미지','detail.image1',(cfg.detail.images[0]||{}).src||'','공연 안내 탭 첫 이미지']);
     rows.push(['공유 제목','site.shareTitle',cfg.site.shareTitle||'','공유 카드 제목']);

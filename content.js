@@ -15,10 +15,10 @@ window.SITE_CONFIG = {
   "site":   {
     "title": "뮤지컬 ⟨FACADE⟩ 예매",
     "shareTitle": "뮤지컬 ⟨FACADE⟩ 초청 예매",
-    "shareDescription": "2027. 1. 23(토)~31(일) · 서대문문화체육회관 대극장",
+    "shareDescription": "2027. 1. 23(토)~24(일) · 1. 30(토)~31(일) 총 12회차",
     "kakaoJsKey": ""
   },
-  /* ── ② 상단 포스터/단체사진 슬라이드 (이미지 경로·순서·비율) ── */
+  /* ── ② 상단 포스터 슬라이드 (이미지 경로·순서·비율) ── */
   "hero":   {
     "slides": [
       {
@@ -26,8 +26,12 @@ window.SITE_CONFIG = {
         "alt": "뮤지컬 FACADE 포스터"
       },
       {
-        "src": "images/group.svg",
-        "alt": "공연 단체 사진"
+        "src": "images/poster-2.jpg",
+        "alt": "뮤지컬 FACADE 공연 일정·캐스팅 포스터"
+      },
+      {
+        "src": "images/poster-3.jpg",
+        "alt": "뮤지컬 FACADE 포스터 — EVERY MAN HAS A SECRET FACE"
       }
     ],
     "size": [
@@ -40,11 +44,11 @@ window.SITE_CONFIG = {
       1684
     ]
   },
-  /* ── ③ 공연 개요 (제목·기간·시간·연령·장소·안내 배너) ── */
+  /* ── ③ 공연 개요 (제목·기간·시간·연령·안내 배너) ── */
   "performance":   {
     "eyebrow": "2027 초청 공연 presents",
     "title": "뮤지컬 ⟨FACADE⟩",
-    "byline": "FACADE · 2027. 1. 23 – 31 · 서대문문화체육회관 대극장",
+    "byline": "FACADE · 2027. 1. 23 – 31",
     "rows": [
       {
         "key": "period",
@@ -60,11 +64,6 @@ window.SITE_CONFIG = {
         "key": "age",
         "label": "관람 연령",
         "value": "15세 이상 관람가"
-      },
-      {
-        "key": "venue",
-        "label": "공연 장소",
-        "value": "서대문문화체육회관 대극장"
       }
     ],
     "notice": "본 예매 페이지는 <b>초청 관객 전용</b>입니다."
@@ -73,14 +72,10 @@ window.SITE_CONFIG = {
   "noticeHtml":   "<ul class=\"blt\">\n  <li>1인당 최대 <b>10매</b>까지 예매하실 수 있습니다.</li>\n  <li>예매 <b>변경·취소</b>는 초대해주신 배우에게 문의해 주세요.</li>\n  <li>전 좌석 <b>비지정석</b>이며, 공연 당일 현장 안내에 따라 착석해 주세요.</li>\n  <li>공연 <b>장소와 상세 안내</b>는 예매자에게 <b>개별 문자</b>로 보내드립니다.</li>\n</ul>",
   /* ── ⑤ 유의사항 탭 내용 (HTML) ── */
   "notesHtml":   "<ul class=\"blt\">\n  <li>공연 시작 <b>20~30분 전</b>부터 입장하실 수 있습니다.</li>\n  <li>공연 중 <b>사진·영상 촬영과 녹음</b>은 금지됩니다.</li>\n  <li>공연 시작 후에는 입장이 제한될 수 있습니다.</li>\n</ul>",
-  /* ── ⑥ 공연 안내 탭 이미지 목록 ── */
+  /* ── ⑥ 공연 안내 — 시놉시스(여러 줄 텍스트) · 추가 이미지 목록 ── */
   "detail":   {
-    "images": [
-      {
-        "src": "images/info.svg",
-        "alt": "공연 안내 — 러닝타임, 관람 전 안내, 제작진"
-      }
-    ],
+    "synopsis": "19세기 런던, 빅토리아 시대의 안개 속에서\n한 남자의 이중된 영혼이 깨어난다.\n\n선의 가면 뒤에 숨은 욕망과\n악의 얼굴에 남은 마지막 인간의 온기.\n\n뮤지컬 〈FACADE〉가\n2027년 1월, 12회차의 무대로 찾아옵니다.",
+    "images": [],
     "size": [
       1200,
       3500

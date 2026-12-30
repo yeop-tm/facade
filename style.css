@@ -23,7 +23,8 @@ img{max-width:100%;display:block}
 .poster .slide img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
 .poster.peek .slide{animation:posterPeek 1.5s cubic-bezier(.45,.05,.35,1) both}
 @keyframes posterPeek{0%{transform:none}35%{transform:translateX(-14%)}55%{transform:translateX(-14%)}100%{transform:none}}
-.poster .dots{position:absolute;right:14px;bottom:14px;display:flex;justify-content:flex-end;gap:6px;pointer-events:none}
+.poster .dots{position:absolute;right:14px;bottom:14px;display:flex;align-items:center;justify-content:flex-end;gap:6px;pointer-events:none}
+.poster .count{color:#fff;font-size:.72rem;font-weight:700;line-height:1;letter-spacing:.04em;font-variant-numeric:tabular-nums;padding:4px 8px;border-radius:999px;background:rgba(12,10,9,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 .poster .dot{pointer-events:auto;width:7px;height:7px;padding:0;border:0;border-radius:4px;background:rgba(255,255,255,.45);box-shadow:0 0 3px rgba(0,0,0,.35);cursor:pointer;transition:width .3s ease,background .3s ease}
 .poster .dot.on{width:18px;background:#fff}
 @media (prefers-reduced-motion:reduce){.poster.peek .slide{animation:none}}
@@ -59,6 +60,32 @@ img{max-width:100%;display:block}
 .detail .ph{border:1.5px dashed var(--line);border-radius:14px;background:var(--paper-2);color:var(--muted);text-align:center;padding:44px 20px;font-size:.9rem;line-height:1.7}
 .detail img[hidden]{display:none}
 .detail .info-img{height:auto;border:0;background:#040507}
+
+/* ---- 공연 안내 : 러닝타임·관람 연령 + 시놉시스(다크 카드) + 관람 전 안내(베이지 카드) ---- */
+.ab{display:flex;flex-direction:column;gap:12px}
+.ab-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ab-fact{display:flex;flex-direction:column;gap:2px;min-width:0;padding:14px 14px 12px;border-radius:12px;background:linear-gradient(160deg,#fbf8f1,#f4eee2);border:1px solid var(--gold-line)}
+.ab-k{font-family:"Cinzel","Times New Roman",serif;font-size:.62rem;letter-spacing:.22em;font-weight:700;color:#9a7a35}
+.ab-v{font-size:1.02rem;font-weight:800;color:var(--ink);line-height:1.35;letter-spacing:-.01em;word-break:keep-all}
+.ab-lbl{font-size:.76rem;color:var(--muted);font-weight:600}
+.ab-card{position:relative;border-radius:14px;padding:20px 18px}
+.ab-card .ab-eyebrow{font-family:"Cinzel","Times New Roman",serif;font-size:.66rem;letter-spacing:.3em;font-weight:700;margin-bottom:6px}
+.ab-card .ab-title{font-size:1.16rem;font-weight:800;letter-spacing:-.01em;margin-bottom:12px}
+.ab-dark{overflow:hidden;background:radial-gradient(120% 90% at 100% 0%,rgba(155,34,38,.42) 0%,rgba(155,34,38,0) 58%),linear-gradient(165deg,#17171b 0%,#0c0c0f 100%);border:1px solid rgba(255,255,255,.1);color:#f5f1ea;box-shadow:0 14px 30px rgba(15,12,10,.16)}
+.ab-dark::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--red),var(--gold))}
+.ab-dark .ab-eyebrow{color:#F0575C}
+.ab-dark .ab-title{color:#f5f1ea}
+.ab-synopsis{font-size:.95rem;line-height:1.9;color:rgba(245,241,234,.84);word-break:keep-all}
+.ab-synopsis p+p{margin-top:14px}
+.ab-synopsis .ab-empty{color:rgba(245,241,234,.5)}
+.ab-beige{background:var(--paper-2);border:1px solid var(--line)}
+.ab-beige .ab-eyebrow{color:#9a7a35}
+.ab-beige .ab-title{color:var(--ink)}
+.ab-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.ab-list li{position:relative;padding-left:14px;font-size:.9rem;line-height:1.6;color:var(--ink-soft)}
+.ab-list li::before{content:"";position:absolute;left:1px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+.ab-extra{display:flex;flex-direction:column;gap:12px}
+.ab-extra img{width:100%;border-radius:12px}
 
 /* ---- 캐스팅 탭 : 주차 전환 → 날짜 탭 → 3회차 카드 → 캐스팅 보드 ---- */
 .castsw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
@@ -274,6 +301,10 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .fc-seg small{font-size:.75rem;color:var(--fc-faint);font-variant-numeric:tabular-nums;line-height:1.25}
 .fc-seg button[aria-pressed="true"]{background:var(--fc-bone);color:var(--fc-stage);border-color:var(--fc-bone)}
 .fc-seg button[aria-pressed="true"] small{color:#55514b}
+.fc-sess{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-top:8px}
+.fc-sess button{min-height:34px;border-radius:9px;border:1px solid var(--fc-line);background:rgba(238,235,229,.035);color:var(--fc-dim);display:flex;align-items:center;justify-content:center;text-align:center;font-size:.7rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap;transition:background .2s var(--fc-ease),border-color .2s var(--fc-ease),color .2s var(--fc-ease)}
+.fc-sess button:hover{border-color:#4a4a55;color:var(--fc-bone)}
+.fc-sess button[aria-pressed="true"]{background:var(--fc-blood);border-color:var(--fc-blood);color:#fff;font-weight:800;box-shadow:0 4px 12px rgba(224,36,44,.28)}
 .fc-list{padding:26px 16px 8px}
 .fc-block{margin-bottom:30px}
 .fc-ensgrp{margin-top:14px}
@@ -287,7 +318,7 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 
 /* 배역별 배우 카드 (12회차용 — 사진 + 이름 + 담당 회차 칩) */
 .fc-rolegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.fc-rc{display:flex;gap:8px;align-items:flex-start;min-width:0;overflow:hidden;border-radius:12px;background:var(--fc-stage2);border:1px solid var(--fc-line);padding:7px;transition:border-color .25s var(--fc-ease),opacity .25s var(--fc-ease)}
+.fc-rc{display:flex;gap:8px;align-items:flex-start;min-width:0;overflow:hidden;border-radius:12px;background:var(--fc-stage2);border:1px solid var(--fc-line);padding:7px;transition:border-color .25s var(--fc-ease)}
 .fc-rc:hover{border-color:#4a4a55}
 .fc-rc .ph{flex:none;width:52px;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:#0d0d10;position:relative}
 .fc-rc .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;filter:grayscale(.15)}
@@ -297,10 +328,6 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .fc-rc .chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
 .fc-rc .chip{display:inline-block;max-width:100%;font-size:.66rem;font-weight:600;line-height:1.3;padding:2px 5px;border-radius:6px;background:rgba(238,235,229,.06);border:1px solid var(--fc-line);color:#d6d1ca;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.01em}
 .fc-rc.lead .ph{width:60px}
-.fc-rc.off{opacity:.38}
-.fc-rc.off .ph img{filter:grayscale(1) brightness(.55)}
-.fc-rc.off .chips{display:none}
-.fc-rc.off .sub{display:block}
 /* 고정 배역: 한 단계 작은 세로 사진, 가운데 정렬 (원본 스타일) */
 .fc-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px 8px}
 .fc-grid > .fc-mc{width:calc((100% - 16px) / 3)}
@@ -312,8 +339,6 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .fc-mc .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.82));pointer-events:none}
 .fc-mc .nm{position:absolute;left:8px;right:6px;bottom:7px;z-index:2;text-align:left;font-size:.92rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fc-mc:active .ph img{transform:scale(.98)}
-.fc-mc.off .ph img{filter:grayscale(1) brightness(.5)}
-.fc-mc.off .nm{color:#9d9891}
 /* 배우 창: 그 배우가 주차·회차마다 맡는 배역 */
 .fc-ov{position:fixed;inset:0;z-index:260;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s ease;color:#EEEBE5;-webkit-font-smoothing:antialiased}
 .fc-ov.show{opacity:1}
@@ -337,3 +362,41 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 .fc-ov .close{margin-top:16px;width:100%;min-height:48px;border-radius:12px;background:#EEEBE5;color:#0B0B0D;font:inherit;font-weight:700;border:0;cursor:pointer}
 @media (max-width:359px){.fc-rolegrid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.fc *,.fc-ov,.fc-ov *{transition:none!important}}
+
+/* ===== 캐스팅 보드 섹션 — 페이지 맨 아래 검정(다크) 밴드 ===== */
+#sec-cast{--cb-bg:#0e0e11;--cb-card:#1a1a1f;--cb-card2:#15151a;--cb-line:rgba(255,255,255,.1);--cb-line2:rgba(255,255,255,.18);
+  --cb-ink:#f5f1ea;--cb-sub:rgba(245,241,234,.68);--cb-faint:rgba(245,241,234,.46);--cb-red:#9B2226;--cb-red-hi:#F0575C;--cb-gold:#B08D3C;
+  margin:24px -20px -24px;padding:26px 20px 30px;border-top:0;border-radius:20px 20px 0 0;
+  background:radial-gradient(90% 260px at 100% 0,rgba(155,34,38,.2) 0,rgba(155,34,38,0) 70%),linear-gradient(180deg,#121216 0%,var(--cb-bg) 60%);
+  color:var(--cb-ink)}
+#sec-cast .sec-head{display:flex;align-items:baseline;gap:10px;color:var(--cb-ink);margin-bottom:18px}
+#sec-cast .sec-head::after{content:"CASTING BOARD";font-family:"Cinzel","Times New Roman",serif;font-size:.64rem;letter-spacing:.3em;color:var(--cb-gold);font-weight:700;white-space:nowrap}
+#sec-cast .castsw{gap:8px;margin-bottom:10px}
+#sec-cast .castbtn{background:var(--cb-card);border:1px solid var(--cb-line);color:var(--cb-sub);border-radius:12px;padding:11px 6px 10px;transition:background .2s,border-color .2s,box-shadow .2s}
+#sec-cast .castbtn b{color:var(--cb-ink);font-size:1rem}
+#sec-cast .castbtn span{color:var(--cb-sub)}
+#sec-cast .castbtn .wk-range{color:var(--cb-ink);opacity:.85}
+#sec-cast .castbtn:hover{border-color:var(--cb-line2)}
+#sec-cast .castbtn.on{background:linear-gradient(155deg,#A5252A 0%,#7a191d 100%);border-color:rgba(176,141,60,.65);box-shadow:inset 0 0 0 1px rgba(176,141,60,.16),0 10px 22px rgba(0,0,0,.4)}
+#sec-cast .castbtn.on b,#sec-cast .castbtn.on span{color:#fff}
+#sec-cast .castbtn.on .wk-range{opacity:.92}
+#sec-cast .castbtn:focus-visible{box-shadow:0 0 0 3px rgba(176,141,60,.4)}
+#sec-cast .daytabs{gap:8px;margin-bottom:12px}
+#sec-cast .daytab{background:var(--cb-card2);border:1px solid var(--cb-line);color:var(--cb-sub);border-radius:10px;padding:10px 4px}
+#sec-cast .daytab:hover{border-color:var(--cb-line2);color:var(--cb-ink)}
+#sec-cast .daytab.on{background:var(--cb-gold);border-color:var(--cb-gold);color:#16130c;font-weight:800}
+#sec-cast .daytab:focus-visible{box-shadow:0 0 0 3px rgba(176,141,60,.4)}
+#sec-cast .sesscards{gap:8px;margin-bottom:12px}
+#sec-cast .sesscard{position:relative;overflow:hidden;background:var(--cb-card);border:1px solid var(--cb-line);border-radius:12px;padding:13px 15px 13px 17px}
+#sec-cast .sesscard::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:2px;border-radius:0 2px 2px 0;background:linear-gradient(180deg,var(--cb-gold),var(--cb-red))}
+#sec-cast .sesscard .t{color:var(--cb-ink);font-size:.98rem}
+#sec-cast .sesscard .t .no{color:var(--cb-red-hi)}
+#sec-cast .sesscard .time{color:var(--cb-sub)}
+#sec-cast .sesscard .cast{color:var(--cb-sub)}
+#sec-cast .sesscard .cast b{color:var(--cb-ink)}
+#sec-cast .sesscard.closed{opacity:.55}
+#sec-cast .sesscard .closed-tag{color:var(--cb-red-hi)}
+#sec-cast .castimg img{border-radius:12px;border:1px solid var(--cb-line);box-shadow:0 16px 36px rgba(0,0,0,.5)}
+#sec-cast .castimg .zoomhint{background:rgba(245,241,234,.94);color:#14110c;font-weight:700}
+#sec-cast .castimg:focus-visible{box-shadow:0 0 0 3px rgba(176,141,60,.4);border-radius:14px}
+#sec-cast .detail .ph{border:1.5px dashed var(--cb-line2);background:var(--cb-card2);color:var(--cb-sub)}

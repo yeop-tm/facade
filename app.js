@@ -145,11 +145,11 @@
     const many = slides.length > 1;
     p.innerHTML = `<div class="track" style="${ratio}"${many ? ' role="region" aria-roledescription="carousel" aria-label="상단 이미지"' : ""}>` +
       slides.map((x, i) => `<div class="slide"><img src="${esc(x.src)}" alt="${esc(x.alt || "")}" draggable="false" decoding="async"${i === 0 ? ' fetchpriority="high"' : ' fetchpriority="low"'}></div>`).join("") +
-      `</div>` + (many ? `<div class="dots">${slides.map((x, i) => `<button type="button" class="dot${i === 0 ? " on" : ""}" data-pdot="${i}" aria-label="${i + 1}번째 이미지 보기"></button>`).join("")}</div>` : "");
+      `</div>` + (many ? `<div class="dots"><span class="count" aria-hidden="true">1 / ${slides.length}</span>${slides.map((x, i) => `<button type="button" class="dot${i === 0 ? " on" : ""}" data-pdot="${i}" aria-label="${i + 1} / ${slides.length} 이미지 보기"></button>`).join("")}</div>` : "");
     if (!many) return;
-    const track = p.querySelector(".track"), dots = $$(".dot", p);
+    const track = p.querySelector(".track"), dots = $$(".dot", p), countEl = p.querySelector(".count");
     let cur = -1, raf = 0;
-    const setCur = (i) => { if (i === cur) return; cur = i; dots.forEach((d, k) => d.classList.toggle("on", k === i)); };
+    const setCur = (i) => { if (i === cur) return; cur = i; dots.forEach((d, k) => d.classList.toggle("on", k === i)); if (countEl) countEl.textContent = `${i + 1} / ${slides.length}`; };
     track.addEventListener("scroll", () => {
       if (raf) return;
       raf = requestAnimationFrame(() => { raf = 0; setCur(Math.round(track.scrollLeft / Math.max(1, track.clientWidth))); });
@@ -191,8 +191,8 @@
 
   /* ---------------- 탭 · 스크롤 스파이 ---------------- */
   const TABS = [
-    { id: "notice", label: "공지사항" }, { id: "detail", label: "공연 안내" }, { id: "cast", label: "캐스팅" },
-    { id: "fullcast", label: "상세 캐스팅" }, { id: "notes", label: "유의사항" }
+    { id: "notice", label: "공지사항" }, { id: "detail", label: "공연 안내" }, { id: "fullcast", label: "상세 캐스팅" },
+    { id: "notes", label: "유의사항" }, { id: "cast", label: "캐스팅" }
   ];
   let activeTab = "notice";
   let _spyHold = null;
@@ -225,18 +225,51 @@
     });
   }
 
+  /* ---------------- 공연 안내 (러닝타임·관람 연령 · 시놉시스 · 관람 전 안내) ---------------- */
+  const DETAIL_NOTICE = [
+    "공연 시작 20~30분 전부터 입장하실 수 있습니다.",
+    "공연 중 사진·영상 촬영과 녹음은 금지됩니다.",
+    "공연 시작 후에는 입장이 제한될 수 있습니다.",
+    "조명·음향 효과가 포함되어 있으니 관람에 참고해 주시기 바랍니다."
+  ];
+  function detailPaneHtml() {
+    const d = CFG.detail || {};
+    const rows = (CFG.performance && CFG.performance.rows) || [];
+    const rowVal = (k) => { const r = rows.find((x) => x.key === k); return r ? r.value : ""; };
+    const runtime = String(d.runtime || "약 150분 (인터미션 10분 포함)");
+    const age = rowVal("age") || "15세 이상 관람가";
+    const synopsis = String(d.synopsis || "").replace(/\r\n?/g, "\n").trim();
+    const synHtml = synopsis
+      ? synopsis.split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("")
+      : `<p class="ab-empty">시놉시스 준비 중입니다.</p>`;
+    const noticeHtml = `<ul class="ab-list">${DETAIL_NOTICE.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
+    const imgs = (d.images || []).filter((x) => x && x.src);
+    const extra = imgs.length
+      ? `<div class="ab-extra">${imgs.map((x) => `<img class="info-img" src="${esc(x.src)}" alt="${esc(x.alt || "공연 안내")}" loading="lazy" decoding="async">`).join("")}</div>`
+      : "";
+    return `<div class="ab">
+      <div class="ab-facts">
+        <div class="ab-fact"><span class="ab-k">RUNNING TIME</span><span class="ab-v">${esc(runtime)}</span><span class="ab-lbl">러닝타임</span></div>
+        <div class="ab-fact"><span class="ab-k">AGE LIMIT</span><span class="ab-v">${esc(age)}</span><span class="ab-lbl">관람 연령</span></div>
+      </div>
+      <section class="ab-card ab-dark">
+        <p class="ab-eyebrow">SYNOPSIS</p>
+        <h3 class="ab-title">공연 소개</h3>
+        <div class="ab-synopsis">${synHtml}</div>
+      </section>
+      <section class="ab-card ab-beige">
+        <p class="ab-eyebrow">BEFORE THE SHOW</p>
+        <h3 class="ab-title">관람 전 안내</h3>
+        ${noticeHtml}
+      </section>
+      ${extra}
+    </div>`;
+  }
+
   function paneHtml(id) {
     if (id === "notice") return CFG.noticeHtml || `<div class="detail" style="padding:0"><div class="ph">공지사항이 들어갈 자리예요.</div></div>`;
     if (id === "notes") return CFG.notesHtml || `<div class="detail" style="padding:0"><div class="ph">유의사항이 들어갈 자리예요.</div></div>`;
-    if (id === "detail") {
-      const imgs = (CFG.detail.images || []).filter((x) => x && x.src);
-      const size = CFG.detail.size || [];
-      const dim = (Number(size[0]) > 0 && Number(size[1]) > 0) ? ` width="${size[0]}" height="${size[1]}"` : "";
-      const html = imgs.length
-        ? imgs.map((x, i) => `<img class="info-img" src="${esc(x.src)}" alt="${esc(x.alt || "공연 안내")}"${i === 0 ? dim : ""} loading="lazy" decoding="async">`).join("")
-        : `<div class="ph">공연 안내 이미지가 들어갈 자리예요.<br>이미지가 준비되면 여기에 표시돼요.</div>`;
-      return `<div class="detail" style="padding:0">${html}</div>`;
-    }
+    if (id === "detail") return detailPaneHtml();
     if (id === "cast") return `<div id="castbody"></div>`;
     if (id === "fullcast") return `<div class="fc" id="fullcast"></div>`;
     return "";
@@ -381,7 +414,7 @@
   })();
 
   /* ---------------- 상세 캐스팅 (검은 무대 블록) ---------------- */
-  const fcState = { week: "all" };
+  const fcState = { week: "all", session: null };
   let fcSheetClose = null;
 
   function roleKey(r) { return r.key || r.kr; }
@@ -394,6 +427,12 @@
     const arr = CFG.castTable[kr] || [];
     return CFG.sessions.filter((s, i) => arr[i] === actor);
   }
+  /* 상세 캐스팅 필터 — 선택한 주차(또는 회차)에 해당하는 배우만 남긴다 */
+  function fcSessionMatch(s) {
+    if (fcState.session != null) return Number(s.no) === Number(fcState.session);
+    return fcState.week === "all" || s.week === fcState.week;
+  }
+  function fcShownSessions(list) { return list.filter(fcSessionMatch); }
   function roleHeadHtml(kr) {
     if (kr.indexOf(" / ") >= 0) { const p = kr.split(" / "); return `${esc(p[0])}<span class="sl">/</span><span class="h">${esc(p.slice(1).join(" / "))}</span>`; }
     return esc(kr);
@@ -401,29 +440,27 @@
   function actorPhotoUrl(name, kind) { return photoOf(name, kind); }
 
   function roleCardHtml(name, key, krLabel, lead) {
-    const all = sessionsOf(key, name);
-    const shown = fcState.week === "all" ? all : all.filter((s) => s.week === fcState.week);
-    const off = shown.length === 0;
+    const shown = fcShownSessions(sessionsOf(key, name));
+    if (!shown.length) return "";
     const chips = shown.map((s) => `<span class="chip">${esc(chipLabel(s))}</span>`).join("");
-    return `<button type="button" class="fc-rc${lead ? " lead" : ""}${off ? " off" : ""}" data-fc="${esc(name)}" data-fc-kind="lead" aria-label="${esc(name)} ${esc(krLabel || key)}, 배역 보기">
+    return `<button type="button" class="fc-rc${lead ? " lead" : ""}" data-fc="${esc(name)}" data-fc-kind="lead" aria-label="${esc(name)} ${esc(krLabel || key)}, 배역 보기">
       <span class="ph"><img src="${esc(actorPhotoUrl(name, "lead"))}" alt="" decoding="async"></span>
-      <span class="bd"><span class="nm">${esc(name)}</span>${off ? `<span class="sub">선택한 주차 출연 없음</span>` : `<span class="chips">${chips}</span>`}</span></button>`;
+      <span class="bd"><span class="nm">${esc(name)}</span><span class="chips">${chips}</span></span></button>`;
   }
   function singleCardHtml(name, key, krLabel) {
-    const all = sessionsOf(key, name);
-    const shown = fcState.week === "all" ? all : all.filter((s) => s.week === fcState.week);
-    const off = shown.length === 0;
-    return `<button type="button" class="fc-mc${off ? " off" : ""}" data-fc="${esc(name)}" data-fc-kind="lead" aria-label="${esc(krLabel || key)} ${esc(name)}, 배역 보기"><span class="rl">${esc(krLabel || key)}</span><span class="ph"><img src="${esc(actorPhotoUrl(name, "lead"))}" alt="" decoding="async"><span class="nm">${esc(name)}</span></span></button>`;
+    const shown = fcShownSessions(sessionsOf(key, name));
+    if (!shown.length) return "";
+    return `<button type="button" class="fc-mc" data-fc="${esc(name)}" data-fc-kind="lead" aria-label="${esc(krLabel || key)} ${esc(name)}, 배역 보기"><span class="rl">${esc(krLabel || key)}</span><span class="ph"><img src="${esc(actorPhotoUrl(name, "lead"))}" alt="" decoding="async"><span class="nm">${esc(name)}</span></span></button>`;
   }
   function ensembleCardHtml(name, key) {
     const arr = CFG.ensemble[key] || [];
     const all = CFG.sessions.filter((s, i) => arr[i] === name);
-    const shown = fcState.week === "all" ? all : all.filter((s) => s.week === fcState.week);
-    const off = shown.length === 0;
+    const shown = fcShownSessions(all);
+    if (!shown.length) return "";
     const chips = shown.map((s) => `<span class="chip">${esc(chipLabel(s))}</span>`).join("");
-    return `<button type="button" class="fc-rc${off ? " off" : ""}" data-fc="${esc(name)}" data-fc-kind="ensemble" aria-label="${esc(name)} 앙상블 ${esc(key)}, 배역 보기">
+    return `<button type="button" class="fc-rc" data-fc="${esc(name)}" data-fc-kind="ensemble" aria-label="${esc(name)} 앙상블 ${esc(key)}, 배역 보기">
       <span class="ph"><img src="${esc(actorPhotoUrl(name, "ensemble"))}" alt="" decoding="async"></span>
-      <span class="bd"><span class="nm">${esc(name)}</span>${off ? `<span class="sub">선택한 주차 출연 없음</span>` : `<span class="chips">${chips}</span>`}</span></button>`;
+      <span class="bd"><span class="nm">${esc(name)}</span><span class="chips">${chips}</span></span></button>`;
   }
   function ensembleListHtml() {
     const keys = Object.keys(CFG.ensemble || {});
@@ -433,7 +470,9 @@
       const actors = [];
       arr.forEach((n) => { if (n && !actors.includes(n)) actors.push(n); });
       if (!actors.length) continue;
-      groups.push(`<div class="fc-ensgrp"><div class="fc-ensttl">${esc(key)}</div><div class="fc-rolegrid">${actors.map((n) => ensembleCardHtml(n, key)).join("")}</div></div>`);
+      const cards = actors.map((n) => ensembleCardHtml(n, key)).filter(Boolean);
+      if (!cards.length) continue;
+      groups.push(`<div class="fc-ensgrp"><div class="fc-ensttl">${esc(key)}</div><div class="fc-rolegrid">${cards.join("")}</div></div>`);
     }
     if (!groups.length) return "";
     return `<article class="fc-block fc-block-ens"><div class="fc-head"><h3>앙상블</h3><span class="fc-en">ENSEMBLE</span></div>${groups.join("")}</article>`;
@@ -446,9 +485,11 @@
       if (!Array.isArray(CFG.castTable[key])) continue;
       const actors = roleActors(key);
       if (!actors.length) continue;
-      if (actors.length === 1) { buf.push(singleCardHtml(actors[0], key, r.kr)); continue; }
+      if (actors.length === 1) { const c = singleCardHtml(actors[0], key, r.kr); if (c) buf.push(c); continue; }
+      const cards = actors.map((n) => roleCardHtml(n, key, r.kr, r.tier === "lead")).filter(Boolean);
+      if (!cards.length) continue;
       flush();
-      parts.push(`<article class="fc-block"><div class="fc-head"><h3>${roleHeadHtml(r.kr)}</h3><span class="fc-en">${esc(r.en || "")}</span></div><div class="fc-rolegrid${r.tier === "lead" ? " lead" : ""}">${actors.map((n) => roleCardHtml(n, key, r.kr, r.tier === "lead")).join("")}</div></article>`);
+      parts.push(`<article class="fc-block"><div class="fc-head"><h3>${roleHeadHtml(r.kr)}</h3><span class="fc-en">${esc(r.en || "")}</span></div><div class="fc-rolegrid${r.tier === "lead" ? " lead" : ""}">${cards.join("")}</div></article>`);
     }
     flush();
     const ens = ensembleListHtml(); if (ens) parts.push(ens);
@@ -458,21 +499,32 @@
     const items = [["all", "전체", ""]].concat(CFG.weeks.map((w) => [w.id, w.label, w.sessionRange || ""]));
     return items.map(([k, l, s]) => `<button type="button" data-fcteam="${esc(k)}" aria-pressed="${fcState.week === k}"><b>${esc(l)}</b>${s ? `<small>${esc(s)}</small>` : ""}</button>`).join("");
   }
+  function fcSessHtml() {
+    const list = CFG.sessions.filter((s) => fcState.week === "all" || s.week === fcState.week);
+    return list.map((s) => `<button type="button" data-fcsess="${s.no}" aria-pressed="${Number(fcState.session) === Number(s.no)}" aria-label="${s.no}회차 ${esc(dateLabel(s))} ${esc(s.part)} ${esc(s.time)}">${s.no}회차</button>`).join("");
+  }
   function buildFullcast() {
     const host = $("#fullcast"); if (!host) return;
     const actors = allActors();
     host.innerHTML = `<header class="fc-intro"><p class="fc-eyebrow">FACADE</p><p class="fc-title" aria-hidden="true">CAST</p><span class="fc-rule" aria-hidden="true"></span>
       <div class="fc-facts"><div><b>${actors.length}</b>배우</div><div><b>${CFG.weeks.length}</b>주차</div><div><b>${CFG.sessions.length}</b>회차</div></div></header>
-      <div class="fc-teambar"><div class="fc-seg" role="group" aria-label="주차별로 보기"></div></div><div class="fc-list"></div>`;
-    const segEl = host.querySelector(".fc-seg"), listEl = host.querySelector(".fc-list");
-    const draw = () => { segEl.innerHTML = fcSegHtml(); listEl.innerHTML = fullcastListHtml(); };
+      <div class="fc-teambar"><div class="fc-seg" role="group" aria-label="주차별로 보기"></div><div class="fc-sess" role="group" aria-label="회차별로 보기"></div></div><div class="fc-list"></div>`;
+    const segEl = host.querySelector(".fc-seg"), sessEl = host.querySelector(".fc-sess"), listEl = host.querySelector(".fc-list");
+    const draw = () => { segEl.innerHTML = fcSegHtml(); sessEl.innerHTML = fcSessHtml(); listEl.innerHTML = fullcastListHtml(); };
     const setTop = () => { const tb = $("#tabs"); host.style.setProperty("--fc-top", (tb ? tb.offsetHeight : 64) + "px"); };
     setTop();
     if (!host._bound) {
       host._bound = true;
       host.addEventListener("click", (ev) => {
         const tb = ev.target.closest("[data-fcteam]");
-        if (tb) { fcState.week = tb.dataset.fcteam; draw(); return; }
+        if (tb) { fcState.week = tb.dataset.fcteam; fcState.session = null; draw(); return; }
+        const ts = ev.target.closest("[data-fcsess]");
+        if (ts) {
+          const no = Number(ts.dataset.fcsess);
+          if (Number(fcState.session) === no) fcState.session = null;
+          else { const s = sessByNo(no); fcState.session = no; if (s) fcState.week = s.week; }
+          draw(); return;
+        }
         const a = ev.target.closest("[data-fc]"); if (a) openActorSheet(a.dataset.fc, a);
       });
     }
@@ -1063,7 +1115,7 @@
     if (!ev.data || ev.data.type !== "site-config-preview") return;
     CFG = normalize(ev.data.config);
     castState.week = (CFG.weeks[0] && CFG.weeks[0].id) || ""; castState.date = null;
-    fcState.week = "all";
+    fcState.week = "all"; fcState.session = null;
     renderApp();
     if ($("#castbody")) renderCastPane();
   });
