@@ -324,6 +324,8 @@ function syncSharedSheet() {
     if (dstLast >= 2) dstSh.getRange(2, 1, dstLast - 1, width).clearContent();
     dstSh.getRange(1, 1, 1, width).setValues([headers]);
     if (out.length) dstSh.getRange(2, 1, out.length, width).setValues(out);
+    const dbgB = srcRows[0] ? srcRows[0][1] : null;
+    console.log('DEBUG srcTz=' + srcTz + ' dstTz=' + dst.getSpreadsheetTimeZone() + ' type=' + Object.prototype.toString.call(dbgB) + ' inst=' + (dbgB instanceof Date) + ' val=' + dbgB + ' fmtEtc=' + (dbgB instanceof Date ? Utilities.formatDate(dbgB, 'Etc/GMT', 'yyyy-MM-dd HH:mm:ss') : 'n/a') + ' fmtSrc=' + (dbgB instanceof Date ? Utilities.formatDate(dbgB, srcTz, 'yyyy-MM-dd HH:mm:ss') : 'n/a') + ' outB=' + (out.length ? out[0][1] : 'none'));
     return { ok: true, count: out.length, syncedAt: nowStr() };
   } finally {
     try { lock.releaseLock(); } catch (_) {}
