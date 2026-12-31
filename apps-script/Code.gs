@@ -299,7 +299,10 @@ function syncSharedSheet() {
     if (!dstSh) throw new Error('공유용 시트에 예매내역 탭이 없습니다.');
 
     const width = BOOKING_HEADERS.length;
-    const srcTz = src.getSpreadsheetTimeZone() || TZ;
+    // 날짜(Date)를 직렬값으로 바꿀 때 쓰는 시트 시간대.
+    // (붙어 있는 원본 스프레드시트의 getSpreadsheetTimeZone() 은 스크립트 시간대를
+    //  돌려줄 수 있어, openById 로 연 공유용 시트의 시간대(실제 저장 시간대)를 씁니다.)
+    const srcTz = dst.getSpreadsheetTimeZone() || TZ;
     const headers = srcSh.getRange(1, 1, 1, width).getValues()[0];
     const last = srcSh.getLastRow();
     const srcRows = last >= 2 ? srcSh.getRange(2, 1, last - 1, width).getValues() : [];
@@ -324,8 +327,6 @@ function syncSharedSheet() {
     if (dstLast >= 2) dstSh.getRange(2, 1, dstLast - 1, width).clearContent();
     dstSh.getRange(1, 1, 1, width).setValues([headers]);
     if (out.length) dstSh.getRange(2, 1, out.length, width).setValues(out);
-    const dbgB = srcRows[0] ? srcRows[0][1] : null;
-    console.log('DEBUG srcTz=' + srcTz + ' dstTz=' + dst.getSpreadsheetTimeZone() + ' type=' + Object.prototype.toString.call(dbgB) + ' inst=' + (dbgB instanceof Date) + ' val=' + dbgB + ' fmtEtc=' + (dbgB instanceof Date ? Utilities.formatDate(dbgB, 'Etc/GMT', 'yyyy-MM-dd HH:mm:ss') : 'n/a') + ' fmtSrc=' + (dbgB instanceof Date ? Utilities.formatDate(dbgB, srcTz, 'yyyy-MM-dd HH:mm:ss') : 'n/a') + ' outB=' + (out.length ? out[0][1] : 'none'));
     return { ok: true, count: out.length, syncedAt: nowStr() };
   } finally {
     try { lock.releaseLock(); } catch (_) {}
