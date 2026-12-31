@@ -255,8 +255,8 @@
     { id: "notice", label: "공지사항", en: "NOTICE" }, { id: "detail", label: "공연 안내", en: "ABOUT" }, { id: "notes", label: "유의사항", en: "BEFORE THE SHOW" },
     { id: "fullcast", label: "상세 캐스팅", en: "CAST BY SESSION" }, { id: "cast", label: "캐스팅", en: "CASTING BOARD" }
   ];
-  /* 섹션 소제목 — 모든 섹션 제목 위에 같은 골드 영문 라벨(eyebrow)을 올립니다 */
-  const secHeadHtml = (t) => `<h2 class="sec-head"><span class="sec-en">${esc((t && t.en) || "")}</span><span class="sec-kr">${esc((t && t.label) || "")}</span></h2>`;
+  /* 섹션 소제목 — 한글 제목 오른쪽에 같은 골드 영문 라벨(eyebrow)을 한 줄로 나란히 붙입니다 */
+  const secHeadHtml = (t) => `<h2 class="sec-head"><span class="sec-kr">${esc((t && t.label) || "")}</span><span class="sec-en">${esc((t && t.en) || "")}</span></h2>`;
   let activeTab = "notice";
   let _spyHold = null;
   let spyBound = false;
