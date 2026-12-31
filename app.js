@@ -252,9 +252,11 @@
 
   /* ---------------- 탭 · 스크롤 스파이 ---------------- */
   const TABS = [
-    { id: "notice", label: "공지사항" }, { id: "detail", label: "공연 안내" }, { id: "notes", label: "유의사항" },
-    { id: "fullcast", label: "상세 캐스팅" }, { id: "cast", label: "캐스팅" }
+    { id: "notice", label: "공지사항", en: "NOTICE" }, { id: "detail", label: "공연 안내", en: "ABOUT" }, { id: "notes", label: "유의사항", en: "BEFORE THE SHOW" },
+    { id: "fullcast", label: "상세 캐스팅", en: "CAST BY SESSION" }, { id: "cast", label: "캐스팅", en: "CASTING BOARD" }
   ];
+  /* 섹션 소제목 — 모든 섹션 제목 위에 같은 골드 영문 라벨(eyebrow)을 올립니다 */
+  const secHeadHtml = (t) => `<h2 class="sec-head"><span class="sec-en">${esc((t && t.en) || "")}</span><span class="sec-kr">${esc((t && t.label) || "")}</span></h2>`;
   let activeTab = "notice";
   let _spyHold = null;
   let spyBound = false;
@@ -312,7 +314,7 @@
     const sec = document.getElementById("sec-detail");
     if (!sec) return;
     const tab = TABS.find((x) => x.id === "detail");
-    sec.innerHTML = `<h2 class="sec-head">${tab ? tab.label : "공연 안내"}</h2>${detailPaneHtml()}`;
+    sec.innerHTML = `${secHeadHtml(tab || { label: "공연 안내", en: "ABOUT" })}${detailPaneHtml()}`;
     sec.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = "eager"; });
   }
 
@@ -342,7 +344,7 @@
   function renderTabs() {
     const t = $("#tabs");
     t.innerHTML = TABS.map((x) => `<button class="tab" role="tab" data-tab="${x.id}">${x.label}</button>`).join("");
-    $("#tabpanes").innerHTML = TABS.map((x) => `<section class="pane" id="sec-${x.id}" role="tabpanel"><h2 class="sec-head">${x.label}</h2>${paneHtml(x.id)}</section>`).join("");
+    $("#tabpanes").innerHTML = TABS.map((x) => `<section class="pane" id="sec-${x.id}" role="tabpanel">${secHeadHtml(x)}${paneHtml(x.id)}</section>`).join("");
     t.querySelectorAll("[data-tab]").forEach((b) => {
       b.onclick = () => {
         const sec = document.getElementById("sec-" + b.dataset.tab);
