@@ -19,6 +19,16 @@
  *   GET   ?action=counts
  *   GET   ?action=config
  *   GET   ?action=ping
+ *
+ * 공유용 시트 자동 동기화 (IMPORTRANGE 대체)
+ *   - 원본 시트: 이 스크립트가 붙어 있는 🎭 FACADE 예매 관리 시트 (비공개)
+ *   - 공유용 시트: 🎭 FACADE 예매 현황 (공유용) — SHARED_SS_ID
+ *   - syncSharedSheet() 가 원본 예매내역을 읽어 연락처(D열) 가운데 자리만
+ *     ****로 가린 값으로 공유용 예매내역에 직접 기록합니다.
+ *   - 예매 접수(reserve) 직후 자동 실행 + 원본 시트 수정·행 삭제는 설치형 트리거
+ *     (onSheetEdit / onSheetChange)로 즉시 반영됩니다.
+ *   - 최초 1회: 편집기에서 syncSharedSheet() → setupSharedSync() 실행
+ *     (공유용 시트 접근 권한 승인 + 트리거 설치).
  * =====================================================================
  */
 
@@ -27,6 +37,7 @@ const SHEET_STATS = '회차별집계';
 const SHEET_CONFIG = '문구_이미지설정';
 const TZ = 'Asia/Seoul';
 const MAX_PER_PERSON = 10; // 1인 최대 예매 매수 (content.js 의 booking.maxPerPerson 과 맞춰 주세요)
+const SHARED_SS_ID = '1Gxf4CHcCUP9m4Nix-NuIbi2ilRT0rcTbJYMiBrdhrPo'; // 🎭 FACADE 예매 현황 (공유용)
 
 // 회차 정보 — content.js 의 sessions 와 같아야 해요 (시각을 바꾸면 여기도 고쳐 주세요)
 const SESSIONS = [
@@ -99,6 +110,7 @@ function reserve(data) {
 
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
+  let result = null;
   try {
     const ss = SpreadsheetApp.getActiveSpreadsheet();
     ensureStructure(ss);
@@ -135,10 +147,14 @@ function reserve(data) {
     const sessionLabel = sess.weekLabel + ' · ' + md(sess.date) + '(' + sess.dow + ') ' + sess.part + ' (' + sess.no + '회) · ' + sess.time;
     const now = nowStr();
     sh.appendRow([bookingId, now, name, phone, sessionNo, sessionLabel, people, actor, memo, '확정']);
-    return { ok: true, bookingId: bookingId, createdAt: now, sessionLabel: sessionLabel };
+    result = { ok: true, bookingId: bookingId, createdAt: now, sessionLabel: sessionLabel };
   } finally {
     try { lock.releaseLock(); } catch (_) {}
   }
+  // 예매가 저장됐으면 공유용 시트에도 즉시 같은 내용(연락처는 마스킹)으로 맞춥니다.
+  // 동기화가 실패해도 예매 응답 자체는 그대로 돌려줍니다.
+  if (result && result.ok) safeSyncSharedSheet();
+  return result;
 }
 
 /* ------------------------------------------------------------------ */
@@ -260,6 +276,123 @@ function buildStatsSheet(sh) {
 
 /** 편집기에서 한 번 실행해도 됩니다 (필요한 탭이 없으면 만듦) */
 function setupSheet() { ensureStructure(); }
+
+/* ------------------------------------------------------------------ */
+/* 공유용 시트 실시간 동기화 (IMPORTRANGE 대체)                         */
+/* ------------------------------------------------------------------ */
+/**
+ * 원본 예매내역(헤더 + 전체 행)을 공유용 시트 예매내역에 그대로 기록합니다.
+ * - 연락처(D열)는 가운데 자리를 ****로 가린 값만 기록 (원본 번호는 절대 기록하지 않음)
+ * - 공유용 예매내역의 이전 행(row 2~)은 모두 지우고 다시 씁니다. (추가·수정·취소·삭제 모두 그대로 반영)
+ * - 1행 헤더는 값만 덮어쓰므로 서식·고정·필터는 그대로 유지됩니다.
+ * - 공유용 회차별집계 · 배우별모객집계는 이 예매내역을 수식으로 참조하므로 즉시 다시 계산됩니다.
+ */
+function syncSharedSheet() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const src = SpreadsheetApp.getActiveSpreadsheet();
+    const srcSh = src.getSheetByName(SHEET_BOOKINGS);
+    if (!srcSh) throw new Error('원본 시트에 예매내역 탭이 없습니다.');
+    const dst = SpreadsheetApp.openById(SHARED_SS_ID);
+    const dstSh = dst.getSheetByName(SHEET_BOOKINGS);
+    if (!dstSh) throw new Error('공유용 시트에 예매내역 탭이 없습니다.');
+
+    const width = BOOKING_HEADERS.length;
+    const headers = srcSh.getRange(1, 1, 1, width).getValues()[0];
+    const last = srcSh.getLastRow();
+    const srcRows = last >= 2 ? srcSh.getRange(2, 1, last - 1, width).getValues() : [];
+
+    const out = srcRows.map(function (r) {
+      const row = r.slice();
+      for (let c = 0; c < width; c++) {
+        if (row[c] instanceof Date) row[c] = Utilities.formatDate(row[c], TZ, 'yyyy-MM-dd HH:mm:ss');
+      }
+      row[3] = maskPhone(row[3]); // D열 연락처
+      return row;
+    });
+
+    const dstLast = dstSh.getLastRow();
+    if (dstLast >= 2) dstSh.getRange(2, 1, dstLast - 1, width).clearContent();
+    dstSh.getRange(1, 1, 1, width).setValues([headers]);
+    if (out.length) dstSh.getRange(2, 1, out.length, width).setValues(out);
+    return { ok: true, count: out.length, syncedAt: nowStr() };
+  } finally {
+    try { lock.releaseLock(); } catch (_) {}
+  }
+}
+
+/** syncSharedSheet 를 실행하되, 실패해도 호출한 쪽(예매 접수 등)은 깨지지 않게 합니다. */
+function safeSyncSharedSheet() {
+  try {
+    return syncSharedSheet();
+  } catch (err) {
+    console.error('syncSharedSheet 실패: ' + (err && err.stack ? err.stack : err));
+    return { ok: false, error: String((err && err.message) || err) };
+  }
+}
+
+/**
+ * 연락처 마스킹: 앞자리(010 등)와 끝 4자리만 남기고 가운데는 ****
+ *   010-7177-0489 → 010-****-0489 / 01071770489 → 010-****-0489
+ *   예상 밖의 형식은 번호를 전혀 남기지 않고 ***-****-*** 로 가립니다.
+ */
+function maskPhone(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  const d = s.replace(/\D/g, '');
+  if (d.length < 8 || d.charAt(0) !== '0') return '***-****-***';
+  const head = d.indexOf('02') === 0 ? '02' : d.slice(0, 3);
+  return head + '-****-' + d.slice(-4);
+}
+
+/* ------------------------------------------------------------------ */
+/* 원본 시트 수동 수정·행 삭제 → 공유용 시트 즉시 반영 (설치형 트리거)   */
+/* ------------------------------------------------------------------ */
+/** 설치형 onEdit 트리거: 원본 예매내역 탭을 고치면 공유용도 바로 맞춥니다. */
+function onSheetEdit(e) {
+  if (!e || !e.range) return;
+  try {
+    if (e.range.getSheet().getName() !== SHEET_BOOKINGS) return;
+  } catch (_) {}
+  safeSyncSharedSheet();
+}
+
+/** 설치형 onChange 트리거: 행 삽입·삭제·복사 등 구조 변경도 공유용에 바로 맞춥니다. */
+function onSheetChange(e) {
+  safeSyncSharedSheet();
+}
+
+/** 편집기에서 한 번 실행: 동기화용 설치형 트리거 2개(onEdit/onChange)를 설치합니다. */
+function setupSharedSync() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const has = { onSheetEdit: false, onSheetChange: false };
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    const fn = t.getHandlerFunction();
+    if (Object.prototype.hasOwnProperty.call(has, fn)) has[fn] = true;
+  });
+  if (!has.onSheetEdit) ScriptApp.newTrigger('onSheetEdit').forSpreadsheet(ss).onEdit().create();
+  if (!has.onSheetChange) ScriptApp.newTrigger('onSheetChange').forSpreadsheet(ss).onChange().create();
+  return { installed: true, edit: true, change: true };
+}
+
+/** 원본 시트 메뉴: 수동으로 한 번 더 동기화하고 싶을 때 */
+function onOpen() {
+  try {
+    SpreadsheetApp.getUi().createMenu('🎭 FACADE 공유 동기화')
+      .addItem('공유용 시트 지금 동기화', 'menuSyncShared')
+      .addToUi();
+  } catch (_) {}
+}
+
+function menuSyncShared() {
+  const r = safeSyncSharedSheet();
+  try {
+    SpreadsheetApp.getUi().alert(r && r.ok
+      ? '공유용 시트를 동기화했습니다. (' + r.count + '건 · ' + r.syncedAt + ')'
+      : '동기화 실패: ' + ((r && r.error) || '알 수 없는 오류'));
+  } catch (_) {}
+}
 
 /* ------------------------------------------------------------------ */
 /* 도우미                                                              */

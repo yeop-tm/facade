@@ -140,6 +140,20 @@ ticket-site/
 - **예매 전부 마감하려면**: `content.js`의 `booking.enabled`를 `false`로 바꾸거나, 시트 `문구_이미지설정`의 `booking.enabled`를 `false`로. (특정 회차만 마감하려면 `sessions[].closed: true`.)
 - **코드를 고친 뒤에는** Apps Script에서 **배포 → 배포 관리 → 수정(연필) → 버전: 새 버전 → 배포**를 하면 같은 URL로 반영됩니다.
 
+### 공유용 현황 시트 자동 동기화 (`IMPORTRANGE` 없음 · 실시간)
+- **공유용 시트**: 🎭 FACADE 예매 현황 (공유용) — https://docs.google.com/spreadsheets/d/1Gxf4CHcCUP9m4Nix-NuIbi2ilRT0rcTbJYMiBrdhrPo/edit (링크가 있는 모든 사용자 · 보기 전용)
+- 원본 `🎭 FACADE 예매 관리 시트`는 비공개 그대로 두고, Apps Script(`Code.gs`)가 예매가 바뀔 때마다 공유용 `예매내역`에 **가운데 자리를 가린 연락처(`010-****-0489`)**로 직접 기록합니다. `IMPORTRANGE` 수식이 없어 지연·`#REF!` 오류가 없습니다.
+- 동기화가 도는 시점
+  1. 예매 접수(`POST action:"reserve"`)가 저장된 직후 자동 (`reserve()` → `safeSyncSharedSheet()`)
+  2. 원본 시트 `예매내역`을 손으로 고칠 때 — 설치형 `onEdit` 트리거(`onSheetEdit`)
+  3. 원본 시트에서 행을 지우거나 끼워 넣을 때 — 설치형 `onChange` 트리거(`onSheetChange`)
+  4. 원본 시트 메뉴 **🎭 FACADE 공유 동기화 → 공유용 시트 지금 동기화** (수동)
+- 동작: 원본 `예매내역`의 헤더 + 전체 행을 읽어 → `D열(연락처)`만 `maskPhone()`으로 마스킹(`010-7177-0489` → `010-****-0489`, 형식이 예상 밖이면 `***-****-***`) → 공유용 `예매내역`의 2행 이하를 지우고 다시 기록. 1행 헤더 서식·고정·필터는 유지.
+- 공유용 `회차별집계` · `배우별모객집계`는 같은 파일의 `예매내역`을 수식으로 참조하므로 값이 들어오는 즉시 다시 계산됩니다.
+- **최초 설정(이미 완료됨)**: Apps Script 편집기에서 `syncSharedSheet()` 를 한 번 실행해 공유용 시트 접근 권한을 승인하고, `setupSharedSync()` 를 한 번 실행해 설치형 트리거 2개를 설치합니다. 트리거를 다시 설치할 때도 `setupSharedSync()` 한 번이면 됩니다(중복 설치 없음).
+- 동기화는 `try/catch`(`safeSyncSharedSheet()`) 안에서 돌기 때문에 공유용 시트 쪽에 문제가 생겨도 **예매 접수 응답은 정상**으로 나갑니다.
+- 코드를 고친 뒤에는 아래처럼 **같은 URL 유지**로 새 버전을 배포합니다: 배포 → 배포 관리 → 수정(연필) → 버전: **새 버전** → 배포.
+
 ### Apps Script `SESSIONS` 주의
 `Code.gs` 안의 `SESSIONS`(회차 번호·날짜·시각)는 `content.js`의 `sessions`와 같아야 합니다. 회차 시간을 바꿨다면 `Code.gs`의 `SESSIONS`도 같이 고쳐 주세요. (1인 최대 매수 `MAX_PER_PERSON`도 `booking.maxPerPerson`과 맞춤)
 
