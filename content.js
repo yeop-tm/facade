@@ -631,7 +631,8 @@ window.SITE_CONFIG = {
       "강휘성": "images/actors/lead/kang-hwiseong.jpg",
       "최경훈": "images/actors/lead/choi-kyunghoon.jpg",
       "신재현": "images/actors/lead/shin-jaehyun.jpg",
-      "조현우": "images/actors/lead/jo-hyunwoo.jpg"
+      "조현우": "images/actors/lead/jo-hyunwoo.jpg",
+      "장현일": "images/actors/lead/jang-hyunil.jpg"
     },
     "ensemble": {
       "강휘성": "images/actors/ensemble/kang-hwiseong.jpg",
