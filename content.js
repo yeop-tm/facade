@@ -14,7 +14,7 @@ window.SITE_CONFIG = {
   /* ── ① 사이트 제목·공유 문구 ── */
   "site":   {
     "title": "뮤지컬 ⟨FACADE⟩ 예매",
-    "shareTitle": "뮤지컬 ⟨FACADE⟩ 초청 예매",
+    "shareTitle": "뮤지컬 ⟨FACADE⟩ 예매",
     "shareDescription": "2027. 1. 23(토)~24(일) · 1. 30(토)~31(일) 총 12회차",
     "kakaoJsKey": ""
   },
