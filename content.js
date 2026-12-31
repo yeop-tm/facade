@@ -265,7 +265,7 @@ window.SITE_CONFIG = {
   "castRoles":   [
     {
       "id": "jekyll",
-      "kr": "지킬 / 하이드",
+      "kr": "지킬",
       "key": "지킬",
       "en": "JEKYLL / HYDE",
       "tier": "lead"
