@@ -299,6 +299,7 @@ function syncSharedSheet() {
     if (!dstSh) throw new Error('공유용 시트에 예매내역 탭이 없습니다.');
 
     const width = BOOKING_HEADERS.length;
+    const srcTz = src.getSpreadsheetTimeZone() || TZ;
     const headers = srcSh.getRange(1, 1, 1, width).getValues()[0];
     const last = srcSh.getLastRow();
     const srcRows = last >= 2 ? srcSh.getRange(2, 1, last - 1, width).getValues() : [];
@@ -307,9 +308,9 @@ function syncSharedSheet() {
       const row = r.slice();
       for (let c = 0; c < width; c++) {
         if (row[c] instanceof Date) {
-          // 공유용 시트 시간대(Etc/GMT)와 상관없이 원본과 같은 날짜·시각으로 보이도록
-          // Date 대신 시트 직렬값(serial)으로 기록합니다.
-          row[c] = dateToSerial(row[c]);
+          // 공유용 시트 시간대와 상관없이 원본과 같은 날짜·시각으로 보이도록
+          // Date 대신 원본 시트의 날짜 직렬값(serial)으로 기록합니다.
+          row[c] = dateToSerial(row[c], srcTz);
         } else if (c === 1 && typeof row[c] === 'string') {
           const serial = wallToSerial(row[c]);
           if (serial !== null) row[c] = serial;
@@ -415,9 +416,9 @@ function formatPhone(d) {
   return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
 }
 function md(date) { return Number(String(date).slice(5, 7)) + '/' + Number(String(date).slice(8, 10)); }
-/** Date → 구글 시트 날짜 직렬값 (계산대는 Asia/Seoul 기준 표시 그대로) */
-function dateToSerial(d) {
-  const s = Utilities.formatDate(d, TZ, 'yyyy-MM-dd HH:mm:ss');
+/** Date → 구글 시트 날짜 직렬값 (시트 시간대 기준 표시 그대로) */
+function dateToSerial(d, tz) {
+  const s = Utilities.formatDate(d, tz || TZ, 'yyyy-MM-dd HH:mm:ss');
   const serial = wallToSerial(s);
   return serial === null ? s : serial;
 }
