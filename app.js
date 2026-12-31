@@ -252,8 +252,8 @@
 
   /* ---------------- 탭 · 스크롤 스파이 ---------------- */
   const TABS = [
-    { id: "notice", label: "공지사항" }, { id: "detail", label: "공연 안내" }, { id: "fullcast", label: "상세 캐스팅" },
-    { id: "notes", label: "유의사항" }, { id: "cast", label: "캐스팅" }
+    { id: "notice", label: "공지사항" }, { id: "detail", label: "공연 안내" }, { id: "notes", label: "유의사항" },
+    { id: "fullcast", label: "상세 캐스팅" }, { id: "cast", label: "캐스팅" }
   ];
   let activeTab = "notice";
   let _spyHold = null;
@@ -286,20 +286,13 @@
     });
   }
 
-  /* ---------------- 공연 안내 (시놉시스 · 관람 전 안내) ---------------- */
-  const DETAIL_NOTICE = [
-    "공연 시작 20~30분 전부터 입장하실 수 있습니다.",
-    "공연 중 사진·영상 촬영과 녹음은 금지됩니다.",
-    "공연 시작 후에는 입장이 제한될 수 있습니다.",
-    "조명·음향 효과가 포함되어 있으니 관람에 참고해 주시기 바랍니다."
-  ];
+  /* ---------------- 공연 안내 (시놉시스) ---------------- */
   function detailPaneHtml() {
     const d = CFG.detail || {};
     const synopsis = String(d.synopsis || "").replace(/\r\n?/g, "\n").replace(/\\n/g, "\n").trim();
     const synHtml = synopsis
       ? synopsis.split(/\n{2,}/).map((p) => `<p>${richText(p)}</p>`).join("")
       : `<p class="ab-empty">시놉시스 준비 중입니다.</p>`;
-    const noticeHtml = `<ul class="ab-list">${DETAIL_NOTICE.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>`;
     const imgs = (d.images || []).filter((x) => x && x.src);
     const extra = imgs.length
       ? `<div class="ab-extra">${imgs.map((x) => `<img class="info-img" src="${esc(x.src)}" alt="${esc(x.alt || "공연 안내")}" loading="lazy" decoding="async">`).join("")}</div>`
@@ -309,11 +302,6 @@
         <p class="ab-eyebrow">SYNOPSIS</p>
         <h3 class="ab-title">공연 소개</h3>
         <div class="ab-synopsis">${synHtml}</div>
-      </section>
-      <section class="ab-card ab-beige">
-        <p class="ab-eyebrow">BEFORE THE SHOW</p>
-        <h3 class="ab-title">관람 전 안내</h3>
-        ${noticeHtml}
       </section>
       ${extra}
     </div>`;
@@ -328,9 +316,23 @@
     sec.querySelectorAll('img[loading="lazy"]').forEach((im) => { im.loading = "eager"; });
   }
 
+  /* ---------------- 유의사항 (테두리 없는 목록) ---------------- */
+  // content.js notesHtml(편집기에서 수정) 목록 끝에 '관람 전 안내'의 마지막 항목(조명·음향)을 덧붙입니다.
+  // notesHtml 안에 같은 문구가 이미 있으면 두 번 넣지 않습니다.
+  const NOTES_EXTRA_TEXT = "조명·음향 효과가 포함되어 있으니 관람에 참고해 주시기 바랍니다.";
+  const NOTES_EXTRA_LI = `<li><b>조명·음향 효과</b>가 포함되어 있으니 관람에 참고해 주시기 바랍니다.</li>`;
+  function notesPaneHtml() {
+    const base = String(CFG.notesHtml || "").trim();
+    if (!base) return `<div class="detail" style="padding:0"><div class="ph">유의사항이 들어갈 자리예요.</div></div>`;
+    const plain = base.replace(/<[^>]*>/g, "");
+    if (plain.includes(NOTES_EXTRA_TEXT)) return base;
+    if (/<\/ul>\s*$/i.test(base)) return base.replace(/<\/ul>\s*$/i, `  ${NOTES_EXTRA_LI}\n</ul>`);
+    return `${base}\n<ul class="blt">${NOTES_EXTRA_LI}</ul>`;
+  }
+
   function paneHtml(id) {
     if (id === "notice") return CFG.noticeHtml || `<div class="detail" style="padding:0"><div class="ph">공지사항이 들어갈 자리예요.</div></div>`;
-    if (id === "notes") return CFG.notesHtml || `<div class="detail" style="padding:0"><div class="ph">유의사항이 들어갈 자리예요.</div></div>`;
+    if (id === "notes") return notesPaneHtml();
     if (id === "detail") return detailPaneHtml();
     if (id === "cast") return `<div id="castbody"></div>`;
     if (id === "fullcast") return `<div class="fc" id="fullcast"></div>`;

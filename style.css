@@ -70,7 +70,7 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .detail img[hidden]{display:none}
 .detail .info-img{height:auto;border:0;background:#040507}
 
-/* ---- 공연 안내 : 시놉시스(다크 카드) + 관람 전 안내(베이지 카드) ---- */
+/* ---- 공연 안내 : 시놉시스(다크 카드) ---- */
 .ab{display:flex;flex-direction:column;gap:12px}
 .ab-card{position:relative;border-radius:14px;padding:20px 18px}
 .ab-card .ab-eyebrow{font-family:"Cinzel","Times New Roman",serif;font-size:.66rem;letter-spacing:.3em;font-weight:700;margin-bottom:6px}
@@ -82,12 +82,6 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;bac
 .ab-synopsis{font-size:.95rem;line-height:1.9;color:rgba(245,241,234,.84);word-break:keep-all}
 .ab-synopsis p+p{margin-top:14px}
 .ab-synopsis .ab-empty{color:rgba(245,241,234,.64)}
-.ab-beige{background:linear-gradient(160deg,#17171d,#131318);border:1px solid var(--line)}
-.ab-beige .ab-eyebrow{color:var(--gold)}
-.ab-beige .ab-title{color:var(--ink)}
-.ab-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.ab-list li{position:relative;padding-left:14px;font-size:.9rem;line-height:1.6;color:var(--ink-soft)}
-.ab-list li::before{content:"";position:absolute;left:1px;top:.62em;width:5px;height:5px;border-radius:50%;background:var(--gold)}
 .ab-extra{display:flex;flex-direction:column;gap:12px}
 .ab-extra img{width:100%;border-radius:12px}
 
@@ -425,6 +419,8 @@ select{-webkit-appearance:none;appearance:none;background-image:url("data:image/
 @media (prefers-reduced-motion:reduce){.fc *,.fc-ov,.fc-ov *{transition:none!important}}
 
 /* ===== 캐스팅 보드 섹션 — 페이지 맨 아래 검정(다크) 밴드 ===== */
+/* 상세 캐스팅 바로 뒤에 캐스팅 보드가 이어지므로 상세 캐스팅 아래 여백은 보드의 margin-top으로만 준다 */
+#sec-fullcast{padding-bottom:0}
 #sec-cast{--cb-bg:#0e0e11;--cb-line:rgba(255,255,255,.08);--cb-line2:rgba(255,255,255,.16);
   --cb-ink:#f3efe8;--cb-sub:#d9d2c7;--cb-faint:rgba(243,239,232,.44);--cb-champ:#d9cfc0;--cb-title:#ebe4d8;
   margin:24px -20px -24px;padding:26px 20px 30px;border-top:0;border-radius:20px 20px 0 0;box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
